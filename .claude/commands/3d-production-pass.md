@@ -1,0 +1,1 @@
+Audit the current project's 3D needs and assets. Route work to the most specific 3D skill, validate source rights and accuracy claims, implement or integrate what the available toolchain supports, optimize for target devices, and report blockers rather than inventing generated assets.

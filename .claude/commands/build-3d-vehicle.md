@@ -1,0 +1,1 @@
+Use `3d-vehicle-system`, `3d-exploded-view`, `3d-asset-validation`, `3d-scene-performance` and `web-3d` as relevant. Build or integrate the requested interactive vehicle experience using verified project data and available assets/tools.
