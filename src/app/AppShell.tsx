@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
-import { Car, ChevronLeft, FileText, Home, MoreHorizontal, Settings } from 'lucide-react'
+import { Car, ChevronLeft, Home, Map, MoreHorizontal, Settings } from 'lucide-react'
 import { BrandLogo, InfinityMark } from '../components/Brand'
 import { cn } from '../components/ui'
 
@@ -8,7 +8,7 @@ const NAV = [
   { to: '/', label: 'Home', icon: Home, end: true },
   { to: '/vehicle', label: 'Fahrzeug', icon: Car, end: false },
   { to: '/assistant', label: 'KI', icon: null, end: false },
-  { to: '/documents', label: 'Dokumente', icon: FileText, end: false },
+  { to: '/travel', label: 'Reisen', icon: Map, end: false },
   { to: '/more', label: 'Mehr', icon: MoreHorizontal, end: false },
 ] as const
 
@@ -16,7 +16,7 @@ export function BottomNav() {
   return (
     <nav className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-[520px]">
       {/* Deckender Hintergrund: durchscheinender Text unter der Leiste wirkt unsauber */}
-      <div className="border-t border-white/10 bg-[#070b14]/98 backdrop-blur-2xl pb-safe">
+      <div className="nav-aura pb-safe">
         <div className="grid grid-cols-5 items-end px-2 pt-2 pb-1.5">
           {NAV.map((item) => (
             <NavLink
@@ -26,7 +26,7 @@ export function BottomNav() {
               className={({ isActive }) =>
                 cn(
                   'flex min-h-[52px] flex-col items-center justify-end gap-1 rounded-xl py-1 transition',
-                  isActive ? 'text-brand-blue' : 'text-ink-faint',
+                  isActive ? 'text-brand-teal' : 'text-ink-muted',
                 )
               }
             >
@@ -42,8 +42,8 @@ export function BottomNav() {
                       className={cn(
                         'relative -mt-6 grid h-14 w-14 place-items-center rounded-full border transition',
                         isActive
-                          ? 'brand-gradient border-white/20 shadow-[0_10px_28px_-8px_rgba(59,130,246,.9)]'
-                          : 'border-white/14 bg-surface-2 shadow-[0_8px_22px_-10px_rgba(0,0,0,.9)]',
+                          ? 'brand-gradient border-white/30 shadow-[0_0_30px_-2px_rgba(139,92,255,.95)]'
+                          : 'glow-aura shadow-[0_0_24px_-4px_rgba(57,139,255,.8)]',
                       )}
                     >
                       <InfinityMark size={17} />
@@ -97,7 +97,7 @@ export function PageHeader({
 /** Kopfzeile der Startseite mit Logo */
 export function HomeHeader({ right }: { right?: ReactNode }) {
   return (
-    <header className="sticky top-0 z-30 -mx-4 mb-4 border-b border-white/6 bg-[#060910]/92 px-4 pt-safe pb-3 backdrop-blur-xl">
+    <header className="sticky top-0 z-30 -mx-4 mb-2 bg-gradient-to-b from-[#070c1a] via-[#070c1a]/95 via-70% to-transparent px-4 pt-safe pb-4">
       <div className="flex items-center justify-between gap-3">
         <Link to="/" aria-label="Startseite">
           <BrandLogo />

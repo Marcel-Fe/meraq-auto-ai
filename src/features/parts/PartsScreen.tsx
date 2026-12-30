@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Box, ChevronRight, Info, Search, ShoppingCart, Sparkles } from 'lucide-react'
+import { Box, ChevronRight, Info, Search, Sparkles } from 'lucide-react'
+import { Symbol3D } from '../../components/Symbol'
 import { Page, PageHeader } from '../../app/AppShell'
 import {
   Badge,
@@ -127,7 +128,7 @@ export default function PartsScreen() {
 
         {list.length === 0 ? (
           <EmptyState
-            icon={<ShoppingCart size={26} />}
+            icon={<Symbol3D name="bremse" size={56} />}
             title="Kein Teil gefunden"
             text="Versuche einen anderen Suchbegriff, oder frage den KI-Assistenten nach dem passenden Teil für Dein Fahrzeug."
           />

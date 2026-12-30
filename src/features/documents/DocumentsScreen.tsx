@@ -1,16 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import {
-  AlertTriangle,
-  Check,
-  FileText,
-  FolderOpen,
-  Plus,
-  Receipt,
-  ScanLine,
-  Sparkles,
-  Trash2,
-} from 'lucide-react'
+import { AlertTriangle, Check, FileText, Plus, Receipt, ScanLine, Sparkles, Trash2 } from 'lucide-react'
+import { Symbol3D } from '../../components/Symbol'
 import { Page, PageHeader } from '../../app/AppShell'
 import {
   Badge,
@@ -33,8 +24,10 @@ import {
   useVehicleDocuments,
   useVehicleMaintenance,
 } from '../../store/useAppStore'
+import { UndoBar } from '../../components/UndoBar'
 import { deleteFile, fileToDataUrl, getFile, putFile } from '../../lib/fileStore'
 import { formatDate, formatKm, formatRelative, todayIso, uid } from '../../lib/format'
+import { fromDayInput, isoDay, parseAmount, parseMileage } from '../../lib/entryForm'
 import {
   askAi,
   askAiStructured,
@@ -141,11 +134,19 @@ interface InvoiceDraft {
   services: string
 }
 
+interface RemovedDocument {
+  doc: VehicleDocument
+  data?: string
+  activityIds: string[]
+  inSaleFolder: boolean
+}
+
 export default function DocumentsScreen() {
   const vehicle = useActiveVehicle()
   const documents = useVehicleDocuments()
   const maintenance = useVehicleMaintenance()
-  const { addDocument, updateDocument, removeDocument, addActivity, updateMaintenance } =
+  const [removed, setRemoved] = useState<RemovedDocument | null>(null)
+  const { addDocument, updateDocument, removeDocument, restoreDocument, addActivity, updateMaintenance } =
     useAppStore()
   const fileRef = useRef<HTMLInputElement>(null)
 
@@ -313,14 +314,16 @@ export default function DocumentsScreen() {
     const costEur = parseAmount(draft.amount)
     const mileage = parseMileage(draft.mileage)
     const date = fromDayInput(draft.date)
-    const detailText = [draft.services.trim(), draft.workshop.trim()].filter(Boolean).join(' · ')
 
     addActivity({
       vehicleId: vehicle.id,
       date,
       title: draft.title.trim(),
-      detail: detailText || undefined,
+      detail: draft.services.trim() || undefined,
+      workshop: draft.workshop.trim() || undefined,
       icon: 'invoice',
+      source: 'receipt',
+      documentId: detail?.id,
       costEur,
       mileage,
     })
@@ -340,9 +343,28 @@ export default function DocumentsScreen() {
   }
 
   const remove = async (doc: VehicleDocument) => {
+    const { activities, saleFolders } = useAppStore.getState()
+    const undo: RemovedDocument = {
+      doc,
+      data: doc.fileKey ? await getFile(doc.fileKey).catch(() => undefined) : undefined,
+      activityIds: activities.filter((a) => a.documentId === doc.id).map((a) => a.id),
+      inSaleFolder: !!saleFolders[doc.vehicleId]?.documentIds.includes(doc.id),
+    }
     if (doc.fileKey) await deleteFile(doc.fileKey)
     removeDocument(doc.id)
+    setRemoved(undo)
     setDetail(null)
+  }
+
+  const undoRemove = async () => {
+    if (!removed) return
+    try {
+      if (removed.doc.fileKey && removed.data) await putFile(removed.doc.fileKey, removed.data)
+      restoreDocument(removed.doc, removed.activityIds, removed.inSaleFolder)
+      setRemoved(null)
+    } catch {
+      // Leiste stehen lassen: Ein zweiter Versuch kann noch klappen
+    }
   }
 
   return (
@@ -408,9 +430,9 @@ export default function DocumentsScreen() {
 
         {documents.length === 0 ? (
           <EmptyState
-            icon={<FolderOpen size={26} />}
+            icon={<Symbol3D name="dokumente" size={56} />}
             title="Noch keine Dokumente"
-            text="Fotografiere Fahrzeugschein, Rechnungen oder den HU-Bericht. Alles bleibt auf diesem Gerät – nichts wird hochgeladen."
+            text="Fotografiere Fahrzeugschein, Rechnungen oder den HU-Bericht. Gespeichert wird nur auf diesem Gerät. Erst wenn Du ein Dokument mit KI auslesen lässt, geht es an Deinen KI-Anbieter."
             action={
               <Button icon={<ScanLine size={17} />} onClick={() => fileRef.current?.click()}>
                 Dokument aufnehmen
@@ -459,10 +481,18 @@ export default function DocumentsScreen() {
         </Button>
 
         <p className="text-center text-[11.5px] leading-relaxed text-ink-faint">
-          Dokumente liegen nur in diesem Browser. Bei Bedarf kannst Du sie in den Einstellungen
-          exportieren.
+          Dokumente liegen nur in diesem Browser. Löschst Du die Browserdaten, sind sie
+          weg – bewahre die Originale auf.
         </p>
       </div>
+
+      {removed && (
+        <UndoBar
+          text={`„${removed.doc.title}“ gelöscht`}
+          onUndo={() => void undoRemove()}
+          onDismiss={() => setRemoved(null)}
+        />
+      )}
 
       {/* Hinzufügen */}
       <Sheet open={addOpen} onClose={() => setAddOpen(false)} title="Dokument hinzufügen">
@@ -546,7 +576,7 @@ export default function DocumentsScreen() {
                   full
                   size="lg"
                   loading={invoiceLoading}
-                  icon={<Receipt size={18} />}
+                  icon={<Symbol3D name="beleg" size={32} />}
                   onClick={analyseInvoice}
                 >
                   Als Kostenbeleg übernehmen
@@ -710,30 +740,6 @@ export default function DocumentsScreen() {
       </Sheet>
     </Page>
   )
-}
-
-/** "2026-06-04" aus einem ISO-Datum oder einer KI-Angabe – für <input type="date"> */
-function isoDay(value?: string) {
-  if (!value) return ''
-  const d = new Date(value)
-  if (Number.isNaN(d.getTime())) return ''
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-}
-
-/** Wert eines Datumsfeldes zurück in ein volles ISO-Datum */
-function fromDayInput(value: string) {
-  const d = new Date(value)
-  return Number.isNaN(d.getTime()) ? todayIso() : d.toISOString()
-}
-
-function parseAmount(value: string) {
-  const n = Number(value.replace(/\s/g, '').replace(',', '.'))
-  return Number.isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : undefined
-}
-
-function parseMileage(value: string) {
-  const n = Number(value.replace(/\D/g, ''))
-  return Number.isFinite(n) && n > 0 ? n : undefined
 }
 
 function invoiceMarkdown(res: InvoiceResult) {

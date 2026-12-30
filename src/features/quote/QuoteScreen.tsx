@@ -1,13 +1,6 @@
 import { useMemo, useState } from 'react'
-import {
-  Download,
-  FileText,
-  Minus,
-  Plus,
-  Search,
-  Trash2,
-  Wrench,
-} from 'lucide-react'
+import { Download, Minus, Plus, Search, Trash2, Wrench } from 'lucide-react'
+import { Symbol3D } from '../../components/Symbol'
 import { Page, PageHeader } from '../../app/AppShell'
 import {
   Button,
@@ -185,7 +178,7 @@ export default function QuoteScreen() {
       <div className="anim-fade-up space-y-5">
         {!quote || quote.items.length === 0 ? (
           <EmptyState
-            icon={<FileText size={26} />}
+            icon={<Symbol3D name="formular" size={56} />}
             title="Noch keine Positionen"
             text="Stelle zusammen, was gemacht werden soll – die App rechnet Arbeitszeit, Teile und Mehrwertsteuer zusammen wie eine Werkstatt."
             action={

@@ -1,5 +1,25 @@
 @import 'tailwindcss';
 
+/* Inter liegt der App bei (OFL, src/assets/fonts/OFL.txt). Von Google geladen
+   ginge bei jedem Start die IP-Adresse des Nutzers dorthin. */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('../assets/fonts/inter-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('../assets/fonts/inter-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 /* ============================================================
    MERAQ AUTO AI – Design-Tokens
    Abgeleitet aus den Original-Mockups: Dark Mode, Glassmorphism,
@@ -8,16 +28,16 @@
 
 @theme {
   /* Flächen */
-  --color-bg: #05070d;
+  --color-bg: #050812;
   --color-bg-elevated: #0b1020;
   --color-surface: #0e1424;
   --color-surface-2: #131a2e;
 
   /* Marke */
-  --color-brand-teal: #2dd4bf;
-  --color-brand-blue: #3b82f6;
-  --color-brand-violet: #8b5cf6;
-  --color-brand: #3b82f6;
+  --color-brand-teal: #24d6c7;
+  --color-brand-blue: #398bff;
+  --color-brand-violet: #8b5cff;
+  --color-brand: #398bff;
 
   /* Status */
   --color-ok: #22c55e;
@@ -25,9 +45,9 @@
   --color-danger: #ef4444;
 
   /* Text */
-  --color-ink: #f1f5f9;
-  --color-ink-muted: #94a3b8;
-  --color-ink-faint: #64748b;
+  --color-ink: #f3f6fc;
+  --color-ink-muted: #a3b1c9;
+  --color-ink-faint: #8190a7;
 
   /* Linien */
   --color-line: rgba(255, 255, 255, 0.08);
@@ -57,7 +77,7 @@ body {
     radial-gradient(90rem 50rem at 50% -10%, rgba(59, 130, 246, 0.13), transparent 60%),
     radial-gradient(60rem 40rem at 100% 8%, rgba(139, 92, 246, 0.1), transparent 55%),
     radial-gradient(60rem 40rem at 0% 20%, rgba(45, 212, 191, 0.07), transparent 55%),
-    linear-gradient(180deg, #05070d 0%, #0b1020 55%, #05070d 100%);
+    linear-gradient(180deg, #050812 0%, #0a1024 55%, #050812 100%);
   background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
   overscroll-behavior-y: none;
@@ -112,13 +132,86 @@ button {
   font-variant-numeric: tabular-nums;
 }
 
+/* Leuchtwellen hinter dem Inhalt. Eigene feste Ebene, weil iOS `background-attachment: fixed`
+   nicht beachtet und die Wellen sonst über die ganze Seitenlänge gezogen würden. */
+#root {
+  position: relative;
+  isolation: isolate;
+}
+#root::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url('../assets/aura.webp') center / 100% 100% no-repeat;
+}
+
 /* ---------- Wiederverwendbare Klassen ---------- */
 
+/* Farbkarten: Der Ton steht für die Bedeutung, nicht für Schmuck */
+@utility glow-teal {
+  background: linear-gradient(135deg, rgba(45, 212, 191, 0.26), rgba(13, 24, 44, 0.86) 62%);
+  border: 1px solid rgba(45, 212, 191, 0.42);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 14px 30px -20px rgba(57, 139, 255, 0.8);
+}
+@utility glow-blue {
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.28), rgba(13, 20, 44, 0.86) 62%);
+  border: 1px solid rgba(59, 130, 246, 0.42);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 14px 30px -20px rgba(57, 139, 255, 0.8);
+}
+@utility glow-violet {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.3), rgba(18, 18, 46, 0.86) 62%);
+  border: 1px solid rgba(139, 92, 246, 0.45);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 14px 30px -20px rgba(57, 139, 255, 0.8);
+}
+@utility glow-amber {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.24), rgba(28, 22, 28, 0.86) 62%);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 14px 30px -20px rgba(57, 139, 255, 0.8);
+}
+@utility glow-danger {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.28), rgba(32, 16, 30, 0.86) 62%);
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 14px 30px -20px rgba(57, 139, 255, 0.8);
+}
+@utility glow-aura {
+  background:
+    linear-gradient(120deg, rgba(8, 28, 44, 0.9), rgba(24, 18, 58, 0.88)) padding-box,
+    linear-gradient(120deg, #2dd4bf, #3b82f6, #a855f7) border-box;
+  border: 1.5px solid transparent;
+  box-shadow: 0 10px 34px -14px rgba(139, 92, 246, 0.75);
+}
+
 @utility glass {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid var(--color-line);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  /* Fast deckend statt Weichzeichner: dutzende Karten mit backdrop-filter machen das Scrollen zäh */
+  background: linear-gradient(155deg, rgba(34, 50, 88, 0.88), rgba(13, 21, 42, 0.92) 58%, rgba(24, 20, 56, 0.9));
+  border: 1px solid rgba(148, 178, 255, 0.18);
+  /* Lichtkante oben: daran erkennt das Auge Glas */
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.13), 0 12px 26px -18px rgba(0, 0, 0, 0.9);
+}
+
+/* Mulde, in der ein 3D-Symbol sitzt */
+@utility icon-well {
+  background: radial-gradient(circle at 50% 35%, rgba(57, 139, 255, 0.26), rgba(139, 92, 255, 0.1) 70%);
+  box-shadow: inset 0 0 0 1px rgba(148, 178, 255, 0.14);
+}
+
+/* Verlauf statt filter: drop-shadow, der bei vielen Symbolen das Scrollen bremst */
+@utility symbol-glow {
+  background: radial-gradient(closest-side, rgba(57, 139, 255, 0.36), rgba(139, 92, 255, 0.14) 60%, transparent);
+}
+
+@utility fade-left {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 48%);
+  mask-image: linear-gradient(90deg, transparent, #000 48%);
+}
+
+@utility nav-aura {
+  background:
+    linear-gradient(90deg, #24d6c7, #398bff, #8b5cff) top / 100% 1.5px no-repeat,
+    linear-gradient(180deg, #101a34, #070b16);
+  box-shadow: 0 -14px 34px -16px rgba(57, 139, 255, 0.55);
 }
 
 @utility glass-strong {

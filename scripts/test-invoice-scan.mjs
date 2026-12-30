@@ -307,7 +307,7 @@ try {
   await page.screenshot({ path: `${OUT}/im-modell.png` })
 
   // --- Nichts wird ohne Bestätigung gespeichert ---
-  await goto('#/more')
+  await goto('#/history')
   if ((await text()).includes('Autohaus Beispiel')) {
     problems.push('[übernahme] Der Beleg landete im Verlauf, ohne dass er bestätigt wurde')
   }
@@ -343,7 +343,7 @@ try {
   }
   await page.screenshot({ path: `${OUT}/bereich.png` })
 
-  await goto('#/more')
+  await goto('#/history')
   // Auf die Zeile warten statt auf die Uhr – nach dem Modell-Umweg braucht der
   // Screen einen Moment, und ein fester Wert macht die Pruefung launisch
   await page

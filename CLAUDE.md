@@ -34,6 +34,9 @@ Route in [src/app/App.tsx](src/app/App.tsx) ergänzen, in `scripts/smoke-test.mj
   im Screenshot auf, weil das Element einfach weiß bleibt.
 - Neue Farbe? Erst als `--color-<name>` in `@theme` in [src/styles/theme.css](src/styles/theme.css),
   dann als `text-<name>` verwenden.
+- Kacheln, Listen und Hinweise bekommen ein 3D-Symbol: `<Symbol3D name="tanken" />` aus `components/Symbol.tsx`
+  (Dateien in `src/assets/symbols/`, glänzend, türkis-violetter Lichtsaum). `lucide-react` nur noch für kleine
+  Bedienzeichen wie Pfeil, Schließen, Suchen. E-Auto: `laden` statt `tanken`.
 - Wiederverwendbare Bausteine kommen aus `components/ui` — keine Einzelanfertigungen,
   wenn `Card`, `Row`, `Badge`, `Sheet` oder `Segmented` passen.
 
@@ -67,6 +70,16 @@ Route in [src/app/App.tsx](src/app/App.tsx) ergänzen, in `scripts/smoke-test.mj
   Sonst entsteht bei jedem Render ein neues Array und React läuft in eine Endlosschleife
   (Fehler #185, führt zu einer komplett weißen Seite).
 - Schreibende Aktionen gehören in den Store, nicht in die Komponente.
+- Der Store steht auf **Version 11**. Neue Felder brauchen eine Migration mit Vorgabewert.
+- Jeder Lösch-Knopf bekommt „Rückgängig" (`components/UndoBar.tsx`) samt Verweisen auf das Gelöschte.
+
+### Private Angaben
+- Kennzeichen, Fahrgestellnummer, Kosten, Werkstatt und Kontakt sind in der Verkaufsmappe **aus**,
+  bis der Nutzer sie freigibt. Neue Felder in `buildSaleContent()` ebenso.
+- `vehicleContext()` enthält absichtlich keine Fahrgestellnummer. Nur die Teilesuche sendet sie und sagt es.
+- Wetter, Strecke und Ortssuche laufen nur über [src/lib/live.ts](src/lib/live.ts): Antworten prüfen, Koordinaten
+  gerundet senden, Quelle mit `DataSources` nennen.
+- Nichts von fremden Servern nachladen, was die App selbst mitbringen kann (Schriften, Symbole).
 
 ### KI
 - Zwei Anbieter hinter denselben Funktionen: **Google Gemini** (kostenloser Schlüssel aus
@@ -113,16 +126,21 @@ npm run test:ics        # Kalender-Datei gegen RFC 5545
 npm run test:value      # Preisuntergrenze, Zu-/Abschläge und Verkaufs-Check, reine Logik
 npm run test:voice      # Aufnahme → WAV und Bereinigung des erkannten Textes, reine Logik
 npm run test:part       # Kostenrahmen und Bauteil-Zuordnung der Suche, reine Logik
+npm run test:history    # Historie, Heute, Verkaufsmappe, PDF, was die KI bekommt, reine Logik
+npm run test:week       # Tankbuch, Wochenbericht, Reisekosten, Quiz, reine Logik
+npm run test:live       # Antworten von Wetter, Strecke und Ortssuche prüfen, reine Logik
 npm run test:guide      # selbst machen oder machen lassen, reine Logik
 npm run test:invoice    # Preis-Einordnung der Rechnung und Bereinigung, reine Logik
 npm run test:image      # Auswahl des Fahrzeugbildes, reine Logik ohne Netz
 npm run test:partimage  # Auswahl des Bauteilfotos samt Lizenzprüfung, reine Logik
-npm run test:smoke      # 24 Screens im iPhone-Format, Screenshots in screenshots/
+npm run test:smoke      # alle Screens im iPhone-Format, Screenshots in screenshots/
 npm run test:vehicles   # E-Auto, Motorrad und Diesel-Transporter über die UI anlegen und prüfen
 npm run test:ai         # beide KI-Anbieter mit abgefangenen Antworten, verbraucht kein Guthaben
 npm run test:workshops  # Werkstattsuche mit abgefangenen Karten-Antworten
 npm run test:partsearch # Bauteil-Suche samt KI-Erklärung und Sprung ins Modell
 npm run test:invoicescan # Rechnung scannen, erklären und übernehmen, KI abgefangen
+npm run test:historyui  # Eintragen bis fertiges PDF über die Oberfläche
+npm run test:weekui     # Tankbuch, Woche, Reisen, Quiz und Übernahme alter Daten
 npm run test:voiceinput # Frage sprechen: Diktat und Aufnahme, Mikrofon und KI abgefangen
 npm run test:3d         # Screenshots der 3D-Ansicht – Formfehler bestehen jeden Zahlentest
 npm run analyze         # was im Erststart-Bundle steckt, Modul für Modul
@@ -132,6 +150,10 @@ Nach Änderungen an den Bauteilen oder ihren Suchbegriffen zusätzlich
 `npm run check:partimages` — das fragt Wikimedia Commons wirklich und zeigt, welches
 Foto jedes Bauteil bekäme. Es gehört bewusst nicht in `verify`: Der Dienst ist ein
 Gemeinschaftsangebot und weist zu schnelle Folgen ab.
+
+`test:historyui` und `test:weekui` laufen mit `BROWSER=msedge` oder `BROWSER=webkit` auch in Edge und
+der Safari-Technik. Ist der PC ausgelastet, schlagen Oberflächentests durch Wartezeiten fehl:
+erst einzeln wiederholen, dann nach einem Fehler suchen.
 
 Der Smoke-Test prüft Konsolenfehler, horizontales Scrollen, leere Seiten, die Persistenz
 des Kilometerstands und das Verhalten ohne API-Schlüssel.

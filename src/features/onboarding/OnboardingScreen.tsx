@@ -170,7 +170,7 @@ function WelcomeSlide() {
   const items = [
     { icon: Car, title: 'Alles über Dein Fahrzeug', text: 'Handbuch, Wartung, Diagnose und mehr.' },
     { icon: TrendingUp, title: 'Smarte Einblicke', text: 'Marktwert, Kosten, Analysen und Empfehlungen.' },
-    { icon: Shield, title: 'Deine Daten bleiben bei Dir', text: 'Alles wird nur auf diesem Gerät gespeichert.' },
+    { icon: Shield, title: 'Deine Daten bleiben bei Dir', text: 'Gespeichert wird nur auf diesem Gerät. Fotos zum Modell holt die App bei Wikipedia, das lässt sich in den Einstellungen abschalten.' },
   ]
   return (
     <div>

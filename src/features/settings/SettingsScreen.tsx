@@ -11,6 +11,7 @@ import {
   ShieldCheck,
   Sparkles,
 } from 'lucide-react'
+import { SERVICES_TEXT } from '../../data/services'
 import { Page, PageHeader } from '../../app/AppShell'
 import { Badge, Button, Card, Field, Input, SectionTitle, Segmented, Select, cn } from '../../components/ui'
 import { useAppStore, type AiModel, type AiProvider } from '../../store/useAppStore'
@@ -38,6 +39,7 @@ export default function SettingsScreen() {
   const [checking, setChecking] = useState(false)
   const [result, setResult] = useState<KeyCheck | null>(null)
   const [confirmReset, setConfirmReset] = useState(false)
+  const [resetFailed, setResetFailed] = useState(false)
 
   const switchProvider = (provider: AiProvider) => {
     updateSettings({ provider })
@@ -76,6 +78,11 @@ export default function SettingsScreen() {
       activities: state.activities,
       diagnoses: state.diagnoses,
       documents: state.documents,
+      saleFolders: state.saleFolders,
+      fuelEntries: state.fuelEntries,
+      travelPlans: state.travelPlans,
+      favoriteTrips: state.favoriteTrips,
+      everyday: state.everyday,
       // Der API-Schlüssel wird bewusst NICHT exportiert
       settings: { ...state.settings, apiKey: '', googleApiKey: '' },
     }
@@ -89,7 +96,14 @@ export default function SettingsScreen() {
   }
 
   const doReset = async () => {
-    await clearFiles()
+    setResetFailed(false)
+    try {
+      await clearFiles()
+    } catch {
+      setResetFailed(true)
+      setConfirmReset(false)
+      return
+    }
     resetAll()
     setConfirmReset(false)
     setKey('')
@@ -294,7 +308,7 @@ export default function SettingsScreen() {
         </section>
 
         <section>
-          <SectionTitle title="Fahrzeugbild" />
+          <SectionTitle title="Fotos aus dem Netz" />
           <Card>
             <button
               type="button"
@@ -306,6 +320,7 @@ export default function SettingsScreen() {
                 <span className="mt-0.5 block text-[12px] leading-relaxed text-ink-muted">
                   Holt einmalig ein frei lizenziertes Foto Deines Modells von Wikimedia Commons
                   und legt es auf dem Gerät ab. Dabei erfährt Wikimedia, welches Modell Du fährst.
+                  Gilt auch für Beispielfotos von Bauteilen.
                   Ein eigenes Foto hat immer Vorrang.
                 </span>
               </span>
@@ -332,18 +347,27 @@ export default function SettingsScreen() {
             <div className="flex items-start gap-3">
               <ShieldCheck size={19} className="mt-0.5 shrink-0 text-ok" />
               <p className="text-[12.5px] leading-relaxed text-ink-muted">
-                Fahrzeugdaten, Dokumente und Unterhaltungen liegen ausschließlich in diesem Browser.
-                Es gibt keinen Server und kein Konto. Löschst Du die Browserdaten, sind sie weg –
-                deshalb lohnt sich der Export.
+                Fahrzeugdaten, Dokumente und Unterhaltungen sind nur in diesem Browser gespeichert.
+                Es gibt keinen MERAQ-Server und kein Konto. {SERVICES_TEXT} Löschst Du die Browserdaten, ist alles weg.
               </p>
             </div>
             <Button variant="outline" full icon={<Download size={17} />} onClick={exportData}>
               Daten exportieren (JSON)
             </Button>
+            <p className="text-[12px] leading-relaxed text-ink-muted">
+              Enthält Fahrzeuge, Historie, Tankbuch und Reisen als Text, auch Kennzeichen,
+              Fahrgestellnummer und Deine Orte. Gib die Datei nicht weiter. Fotos, Dokumente, Unterhaltungen, Teile-Scans, Kostenvoranschläge und die Werkstattsuche sind nicht dabei.
+            </p>
+            {resetFailed && (
+              <p className="text-[12.5px] leading-relaxed text-danger">
+                Die gespeicherten Fotos und Dokumente ließen sich nicht löschen. Es wurde nichts
+                zurückgesetzt. Schließe andere Tabs mit der App und versuche es noch einmal.
+              </p>
+            )}
             {confirmReset ? (
               <div className="space-y-2 rounded-xl border border-danger/30 bg-danger/8 p-3">
                 <p className="text-[13px] font-medium text-danger">
-                  Wirklich alles zurücksetzen? Fahrzeuge, Dokumente und Unterhaltungen werden gelöscht.
+                  Wirklich alles zurücksetzen? Fahrzeuge, Dokumente, Unterhaltungen, Reisen und Orte werden gelöscht.
                 </p>
                 <div className="flex gap-2">
                   <Button variant="danger" size="sm" full onClick={doReset}>

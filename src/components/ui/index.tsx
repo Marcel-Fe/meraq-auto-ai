@@ -2,6 +2,7 @@ import type { ComponentPropsWithoutRef, ReactNode } from 'react'
 import { forwardRef } from 'react'
 import { ChevronRight, Loader2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { Symbol3D, type SymbolName } from '../Symbol'
 
 export function cn(...parts: (string | false | null | undefined)[]) {
   return parts.filter(Boolean).join(' ')
@@ -100,41 +101,30 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
 /* ---------------- Tiles & Stats ---------------- */
 
 export function Tile({
-  icon,
+  symbol,
   label,
   to,
-  onClick,
-  accent = 'teal',
+  highlight = false,
 }: {
-  icon: ReactNode
+  symbol: SymbolName
   label: string
-  to?: string
-  onClick?: () => void
-  accent?: 'teal' | 'blue' | 'violet' | 'amber' | 'green'
+  /** Die eine Hauptaktion einer Reihe */
+  highlight?: boolean
+  to: string
 }) {
-  const colors = {
-    teal: 'text-brand-teal',
-    blue: 'text-brand-blue',
-    violet: 'text-brand-violet',
-    amber: 'text-warn',
-    green: 'text-ok',
-  }
-  const inner = (
-    <>
-      <span className={cn('grid h-10 w-10 place-items-center', colors[accent])}>{icon}</span>
-      <span className="text-center text-[11.5px] leading-tight font-medium text-ink-muted">
+  return (
+    <Link
+      to={to}
+      className={cn(
+        'flex min-h-[104px] flex-col items-center justify-center gap-1.5 rounded-[20px] px-1 py-2.5 transition active:scale-[.96]',
+        highlight ? 'glow-aura' : 'glass',
+      )}
+    >
+      <Symbol3D name={symbol} size={48} glow />
+      <span className={cn('text-center text-[11.5px] leading-tight font-medium', highlight ? 'text-white' : 'text-ink')}>
         {label}
       </span>
-    </>
-  )
-  const cls =
-    'glass flex min-h-[92px] flex-col items-center justify-center gap-1.5 rounded-[16px] p-2 transition active:scale-[.96]'
-
-  if (to) return <Link to={to} className={cls}>{inner}</Link>
-  return (
-    <button type="button" onClick={onClick} className={cls}>
-      {inner}
-    </button>
+    </Link>
   )
 }
 
@@ -228,14 +218,14 @@ export function Row({
   const content = (
     <>
       {icon && (
-        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white/6 text-brand-teal">
+        <span className="icon-well grid h-11 w-11 shrink-0 place-items-center rounded-[14px] text-brand-teal">
           {icon}
         </span>
       )}
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[14.5px] font-medium text-ink">{title}</span>
         {subtitle && (
-          <span className="mt-0.5 block truncate text-[12.5px] text-ink-muted">{subtitle}</span>
+          <span className="mt-0.5 line-clamp-2 text-[12.5px] leading-snug text-ink-muted">{subtitle}</span>
         )}
       </span>
       {right ?? ((to || onClick) && <ChevronRight size={17} className="shrink-0 text-ink-faint" />)}
@@ -278,7 +268,7 @@ export function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center px-6 py-10 text-center">
-      <span className="mb-3 grid h-14 w-14 place-items-center rounded-2xl bg-white/5 text-ink-faint">
+      <span className="mb-3 icon-well grid h-20 w-20 place-items-center rounded-[24px] text-ink-faint">
         {icon}
       </span>
       <h3 className="mb-1 text-[16px] font-semibold text-ink">{title}</h3>

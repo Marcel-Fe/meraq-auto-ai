@@ -239,6 +239,42 @@ Erledigt ✅
     (beide Wege über die Oberfläche, mit nachgebildeter Spracherkennung und echtem
     Fake-Mikrofon).
 
+20. **Konzeptpaket vom 30.12.2026** ✅ (noch nicht veröffentlicht) — Vorlage: `../MERAQ_AUTO_AI_Dokumente.zip`
+    und `../MERAQ_AUTO_AI_Designbilder.zip`. Umgesetzt als Ausbau, nicht als Neubau:
+    - **Startseite** nach Konzept A: Fahrzeug, „Heute", Monatskosten, vier Schnellzugriffe, Entdecken.
+    - **Fahrzeughistorie** `/history` (`lib/history.ts`): nach Jahr, Suche, Filter, Herkunft je Eintrag,
+      Originalbeleg verknüpft, Löschen mit „Rückgängig". Gescannte Rechnungen behalten ihr Foto.
+    - **Verkaufsmappe** `/sale` (`lib/saleFolder.ts`, `lib/pdf/`): PDF entsteht auf dem Gerät. Kosten,
+      Einzelheiten, Kennzeichen, Fahrgestellnummer und Kontakt sind aus, bis der Nutzer sie freigibt.
+      Der Aufnahmeort wird aus Fotos entfernt; die Vorschau zeigt alle Fotos und Belege.
+    - **Tankbuch** `/fuel`: Verbrauch nur von voll zu voll gemessen, sonst keine Zahl.
+    - **Meine Woche** `/week`, **Reisen** `/travel` (Route in Google Maps, Kraftstoffkosten,
+      Urlaubscheck, schöne Strecken), **Auto-Quiz** `/quiz` (20 Fragen, 5 am Tag).
+    - **Datenschutz nachgezogen:** Schrift liegt der App bei statt von Google zu kommen, die
+      Fahrgestellnummer geht nur noch bei der Teilesuche an die KI, der Schalter für Netzfotos
+      gilt auch für Bauteilfotos, Hinweistexte sagen, was wirklich gespeichert und gesendet wird.
+
+    Bewusst nicht gebaut: Freigabelink (bräuchte einen Server mit fremden Fahrzeugdaten, dafür das
+    PDF), Live-Spritpreise, Verkehr und Wetter (bräuchten Anbieter), Push-Nachrichten (dafür die
+    Kalender-Erinnerungen), OBD, Verknüpfung mit anderen MERAQ-Apps.
+
+21. **Aussehen nah am Entwurf, 3D-Symbole im MERAQ-Aura-Flow-Stil** (30.12.2026, noch nicht veröffentlicht) —
+    neue Seiten Mitteilungen `/notifications`, Route `/route`, Entdecken `/discover`, MERAQ Welt `/ecosystem`;
+    echte Fotos, Karte, Wetter und Strecke (`lib/live.ts`). 54 Symbole in `src/assets/symbols/`: 45 mit KI
+    (Codex) erzeugt, 9 aus MERAQ Family kopiert. Punkt 20 nennt Wetter noch als „nicht gebaut“, das ist überholt.
+
+## Als Nächstes
+
+Ziele und Reihenfolge stehen in `../WUENSCHE_ALLTAGSBEGLEITER.md` (nicht im öffentlichen Repository).
+Erster Kandidat: Tank-Berater.
+
+## Offen
+
+- **Sicherung mit Fotos und Wiederherstellen.** Der Export enthält nur Text, einen Import gibt es
+  nicht. Wer das Handy wechselt, verliert Belege und Fotos.
+- Der Standard-Wartungsplan nimmt beim Anlegen „zuletzt erledigt"-Werte an (60 % des Intervalls).
+  Hinweise daraus heißen deshalb „Laut Wartungsplan".
+
 ## Phase 3 — Ausbau
 - **Echte Marktwerte** über einen Datenanbieter — erst sinnvoll, wenn die App Einnahmen hat
 - **OBD-Anbindung** — braucht eine native Hülle (Capacitor) mit Bluetooth-Zugriff

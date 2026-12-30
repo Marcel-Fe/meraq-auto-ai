@@ -32,6 +32,16 @@ const ROUTES = [
   ['invoice', '#/invoice'],
   ['reminders', '#/reminders'],
   ['compare', '#/compare'],
+  ['history', '#/history'],
+  ['sale', '#/sale'],
+  ['fuel', '#/fuel'],
+  ['week', '#/week'],
+  ['travel', '#/travel'],
+  ['route', '#/route'],
+  ['discover', '#/discover'],
+  ['notifications', '#/notifications'],
+  ['ecosystem', '#/ecosystem'],
+  ['quiz', '#/quiz'],
   ['workshops', '#/workshops'],
   ['more', '#/more'],
   ['assistant', '#/assistant'],
@@ -129,7 +139,7 @@ if (!angebot.includes('soll ich das eintragen')) {
 }
 await page.getByRole('button', { name: 'Eintragen', exact: true }).click()
 await page.waitForTimeout(500)
-await page.evaluate(() => (window.location.hash = '#/more'))
+await page.evaluate(() => (window.location.hash = '#/history'))
 await page.waitForTimeout(700)
 const verlauf = await page.evaluate(() => document.body.innerText)
 if (!/Ölwechsel erledigt/.test(verlauf)) {

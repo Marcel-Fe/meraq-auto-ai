@@ -1,22 +1,7 @@
 import { useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import {
-  Calendar,
-  Camera,
-  Car,
-  Check,
-  Copy,
-  Cog,
-  Fuel,
-  Gauge,
-  Palette,
-  Pencil,
-  Plus,
-  Scale,
-  ShieldCheck,
-  Trash2,
-  Zap,
-} from 'lucide-react'
+import { Calendar, Camera, Check, Copy, Cog, Fuel, Palette, Pencil, Plus, ShieldCheck, Trash2, Zap } from 'lucide-react'
+import { Symbol3D } from '../../components/Symbol'
 import { Page, PageHeader } from '../../app/AppShell'
 import {
   Badge,
@@ -79,13 +64,13 @@ export default function VehicleScreen() {
   }
 
   const specs = [
-    { icon: <Gauge size={17} />, label: 'Kilometerstand', value: formatKm(vehicle.mileage), onClick: () => { setNewMileage(String(vehicle.mileage)); setMileageOpen(true) } },
+    { icon: <Symbol3D name="tacho" size={32} />, label: 'Kilometerstand', value: formatKm(vehicle.mileage), onClick: () => { setNewMileage(String(vehicle.mileage)); setMileageOpen(true) } },
     { icon: <Calendar size={17} />, label: 'Erstzulassung', value: formatDate(vehicle.firstRegistration) },
     { icon: <ShieldCheck size={17} />, label: 'HU fällig', value: vehicle.huDue ? `${formatDate(vehicle.huDue)} · ${formatRelative(vehicle.huDue)}` : '—' },
     { icon: <Fuel size={17} />, label: 'Kraftstoff', value: vehicle.fuel },
     { icon: <Cog size={17} />, label: 'Getriebe', value: vehicle.transmission },
     { icon: <Zap size={17} />, label: 'Leistung', value: `${vehicle.powerKw} kW (${Math.round(vehicle.powerKw * 1.36)} PS)` },
-    { icon: <Car size={17} />, label: 'Karosserie', value: vehicle.bodyType || '—' },
+    { icon: <Symbol3D name="auto" size={32} />, label: 'Karosserie', value: vehicle.bodyType || '—' },
     { icon: <Palette size={17} />, label: 'Farbe', value: vehicle.color || '—' },
   ]
 
@@ -151,6 +136,27 @@ export default function VehicleScreen() {
           )}
         </Card>
 
+        <RowGroup>
+          <Row
+            icon={<Symbol3D name="historie" size={32} />}
+            title="Fahrzeughistorie"
+            subtitle="Alle Arbeiten und Belege"
+            to="/history"
+          />
+          <Row
+            icon={<Symbol3D name="dokumente" size={32} />}
+            title="Dokumente"
+            subtitle="Fahrzeugschein, Rechnungen, HU-Bericht"
+            to="/documents"
+          />
+          <Row
+            icon={<Symbol3D name="verkaufen" size={32} />}
+            title="Verkaufsmappe"
+            subtitle="Als PDF für Käufer"
+            to="/sale"
+          />
+        </RowGroup>
+
         <section>
           <SectionTitle title="Fahrzeugdaten" />
           <RowGroup>
@@ -175,7 +181,7 @@ export default function VehicleScreen() {
               setNewMileage(String(vehicle.mileage))
               setMileageOpen(true)
             }}
-            icon={<Gauge size={17} />}
+            icon={<Symbol3D name="tacho" size={32} />}
           >
             km eintragen
           </Button>
@@ -190,7 +196,7 @@ export default function VehicleScreen() {
             {vehicles.map((v) => (
               <Row
                 key={v.id}
-                icon={<Car size={17} />}
+                icon={<Symbol3D name="auto" size={32} />}
                 title={`${v.make} ${v.model}`}
                 subtitle={`${v.year} · ${formatKm(v.mileage)}`}
                 onClick={() => setActiveVehicle(v.id)}
@@ -206,7 +212,7 @@ export default function VehicleScreen() {
             ))}
             {vehicles.length > 1 && (
               <Row
-                icon={<Scale size={17} />}
+                icon={<Symbol3D name="waage" size={32} />}
                 title="Fahrzeuge vergleichen"
                 subtitle="Kosten, Wertverlust und Marktwert nebeneinander"
                 to="/compare"
@@ -226,6 +232,7 @@ export default function VehicleScreen() {
               <Card className="border-danger/30">
                 <p className="mb-3 text-[13px] text-danger">
                   {vehicle.make} {vehicle.model} mit allen Dokumenten und Einträgen löschen?
+                  Unterhaltungen mit dem Assistenten bleiben, die löschst Du dort im Verlauf.
                 </p>
                 <div className="flex gap-2">
                   <Button

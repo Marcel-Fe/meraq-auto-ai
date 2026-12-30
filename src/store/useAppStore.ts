@@ -5,17 +5,26 @@ import type {
   ActivityEntry,
   ChatThread,
   DiagnosisEntry,
+  Everyday,
+  FuelEntry,
   MaintenanceItem,
   PartScan,
   Quote,
+  QuizState,
   QuoteItem,
+  SaleFolder,
+  TravelPlan,
   Vehicle,
   VehicleDocument,
   WorkshopSearch,
 } from '../types'
 import { demoActivities, demoDiagnoses, demoVehicle } from '../data/demoVehicle'
 import { defaultMaintenance } from '../lib/maintenance'
+import { deleteFile } from '../lib/fileStore'
 import { todayIso, uid } from '../lib/format'
+import { eventKindOfMaintenance } from '../lib/history'
+import { emptySaleFolder } from '../lib/saleFolder'
+import { emptyTravelPlan } from '../lib/travel'
 
 export type AiModel = 'claude-sonnet-5' | 'claude-opus-5' | 'claude-haiku-4-5-20251001'
 
@@ -58,6 +67,13 @@ interface AppState {
    * bei Schritt 1 anfangen.
    */
   guideProgress: Record<string, number[]>
+  /** Verkaufsmappe je Fahrzeug */
+  saleFolders: Record<string, SaleFolder>
+  fuelEntries: FuelEntry[]
+  travelPlans: Record<string, TravelPlan>
+  favoriteTrips: string[]
+  everyday: Everyday
+  quiz: QuizState
   settings: Settings
 
   // Fahrzeuge
@@ -76,6 +92,24 @@ interface AppState {
 
   // Aktivitäten
   addActivity: (a: Omit<ActivityEntry, 'id'>) => void
+  updateActivity: (id: string, patch: Partial<ActivityEntry>) => void
+  removeActivity: (id: string) => void
+  /** Macht `removeActivity` rückgängig – der Eintrag kommt samt Id zurück */
+  restoreActivity: (entry: ActivityEntry) => void
+
+  // Tank- und Ladebuch
+  /** Speichert neu oder ersetzt den Eintrag mit derselben Id (auch für „Rückgängig") */
+  saveFuel: (entry: FuelEntry) => void
+  removeFuel: (id: string) => void
+
+  // Reisen und Quiz
+  updateEveryday: (patch: Partial<Everyday>) => void
+  updateTravelPlan: (vehicleId: string, patch: Partial<TravelPlan>) => void
+  toggleFavoriteTrip: (id: string) => void
+  answerQuiz: (day: string, answer: number, right: boolean) => void
+
+  // Verkaufsmappe
+  updateSaleFolder: (vehicleId: string, patch: Partial<SaleFolder>) => void
 
   // Anleitungen
   toggleGuideStep: (vehicleId: string, guideId: string, step: number) => void
@@ -87,9 +121,12 @@ interface AppState {
   removeDiagnosis: (id: string) => void
 
   // Dokumente
-  addDocument: (d: Omit<VehicleDocument, 'id'>) => string
+  /** `log: false`, wenn das Dokument nur Beleg eines Eintrags ist – sonst stünde es doppelt im Verlauf */
+  addDocument: (d: Omit<VehicleDocument, 'id'>, options?: { log?: boolean }) => string
   updateDocument: (id: string, patch: Partial<VehicleDocument>) => void
   removeDocument: (id: string) => void
+  /** Nimmt ein Löschen zurück, samt der Verweise aus Historie und Verkaufsmappe */
+  restoreDocument: (doc: VehicleDocument, activityIds: string[], inSaleFolder: boolean) => void
 
   // Gemerkte Foto-Analysen aus dem Teilefinder
   addPartScan: (scan: Omit<PartScan, 'id'>) => string
@@ -132,6 +169,12 @@ function seedState() {
     activeThreadId: null,
     workshopSearch: null as WorkshopSearch | null,
     guideProgress: {} as Record<string, number[]>,
+    saleFolders: {} as Record<string, SaleFolder>,
+    fuelEntries: [] as FuelEntry[],
+    travelPlans: {} as Record<string, TravelPlan>,
+    favoriteTrips: [] as string[],
+    everyday: {} as Everyday,
+    quiz: { day: '', answers: [], played: 0, right: 0 } as QuizState,
   }
 }
 
@@ -229,7 +272,17 @@ export const useAppStore = create<AppState>()(
           }
         }),
 
-      removeVehicle: (id) =>
+      removeVehicle: (id) => {
+        // Scans und Fotos liegen in IndexedDB. Ohne das Aufräumen hier blieben sie
+        // nach dem Löschen des Fahrzeugs unsichtbar auf dem Gerät.
+        const before = get()
+        const fileKeys = [
+          ...before.documents.filter((d) => d.vehicleId === id).map((d) => d.fileKey),
+          ...before.partScans.filter((p) => p.vehicleId === id).map((p) => p.fileKey),
+          ...(before.saleFolders[id]?.photoKeys ?? []),
+        ]
+        for (const key of fileKeys) if (key) void deleteFile(key).catch(() => undefined)
+
         set((s) => {
           const vehicles = s.vehicles.filter((v) => v.id !== id)
           return {
@@ -244,8 +297,16 @@ export const useAppStore = create<AppState>()(
             guideProgress: Object.fromEntries(
               Object.entries(s.guideProgress).filter(([key]) => !key.startsWith(`${id}|`)),
             ),
+            saleFolders: Object.fromEntries(
+              Object.entries(s.saleFolders).filter(([key]) => key !== id),
+            ),
+            fuelEntries: s.fuelEntries.filter((f) => f.vehicleId !== id),
+            travelPlans: Object.fromEntries(
+              Object.entries(s.travelPlans).filter(([key]) => key !== id),
+            ),
           }
-        }),
+        })
+      },
 
       setActiveVehicle: (id) => set({ activeVehicleId: id }),
 
@@ -263,6 +324,8 @@ export const useAppStore = create<AppState>()(
               date: todayIso(),
               title: 'Kilometerstand aktualisiert',
               detail: `${mileage.toLocaleString('de-DE')} km`,
+              kind: 'note' as const,
+              source: 'app' as const,
               icon: 'mileage' as const,
               mileage,
             },
@@ -290,6 +353,8 @@ export const useAppStore = create<AppState>()(
                 ? `${detail} · bei ${vehicle.mileage.toLocaleString('de-DE')} km`
                 : `bei ${vehicle.mileage.toLocaleString('de-DE')} km`,
               icon: item.kind === 'oil' ? ('oil' as const) : ('repair' as const),
+              kind: eventKindOfMaintenance(item.kind),
+              source: 'app' as const,
               mileage: vehicle.mileage,
             },
             ...s.activities,
@@ -307,6 +372,78 @@ export const useAppStore = create<AppState>()(
         set((s) => ({ maintenance: s.maintenance.filter((m) => m.id !== itemId) })),
 
       addActivity: (a) => set((s) => ({ activities: [{ ...a, id: uid() }, ...s.activities] })),
+
+      updateActivity: (id, patch) =>
+        set((s) => ({ activities: s.activities.map((a) => (a.id === id ? { ...a, ...patch } : a)) })),
+
+      removeActivity: (id) => set((s) => ({ activities: s.activities.filter((a) => a.id !== id) })),
+
+      restoreActivity: (entry) =>
+        set((s) =>
+          s.activities.some((a) => a.id === entry.id) ? s : { activities: [entry, ...s.activities] },
+        ),
+
+      saveFuel: (entry) =>
+        set((s) => ({
+          fuelEntries: [entry, ...s.fuelEntries.filter((f) => f.id !== entry.id)],
+          // Beim Tanken liest man den km-Stand ohnehin ab – ihn noch einmal am
+          // Fahrzeug einzutragen wäre doppelte Arbeit. Ältere Belege ändern nichts.
+          vehicles: s.vehicles.map((v) =>
+            v.id === entry.vehicleId && entry.mileage != null && entry.mileage > v.mileage
+              ? { ...v, mileage: entry.mileage, mileageUpdatedAt: entry.date }
+              : v,
+          ),
+        })),
+
+      removeFuel: (id) => set((s) => ({ fuelEntries: s.fuelEntries.filter((f) => f.id !== id) })),
+
+      updateEveryday: (patch) =>
+        set((s) => ({
+          everyday: { ...s.everyday, ...patch },
+          // Reisen „von zu Hause" tragen den Ort in der Strecke. Ohne das hier bliebe er nach dem Löschen dort stehen
+          ...('home' in patch &&
+            patch.home !== s.everyday.home && {
+              travelPlans: Object.fromEntries(
+                Object.entries(s.travelPlans).map(([id, p]) => [
+                  id,
+                  p.route && !p.from.trim() ? { ...p, route: undefined, km: p.km === p.route.km ? undefined : p.km } : p,
+                ]),
+              ),
+            }),
+        })),
+
+      updateTravelPlan: (vehicleId, patch) =>
+        set((s) => ({
+          travelPlans: {
+            ...s.travelPlans,
+            [vehicleId]: { ...(s.travelPlans[vehicleId] ?? emptyTravelPlan()), ...patch },
+          },
+        })),
+
+      toggleFavoriteTrip: (id) =>
+        set((s) => ({
+          favoriteTrips: s.favoriteTrips.includes(id)
+            ? s.favoriteTrips.filter((t) => t !== id)
+            : [...s.favoriteTrips, id],
+        })),
+
+      answerQuiz: (day, answer, right) =>
+        set((s) => ({
+          quiz: {
+            day,
+            answers: [...(s.quiz.day === day ? s.quiz.answers : []), answer],
+            played: s.quiz.played + 1,
+            right: s.quiz.right + (right ? 1 : 0),
+          },
+        })),
+
+      updateSaleFolder: (vehicleId, patch) =>
+        set((s) => ({
+          saleFolders: {
+            ...s.saleFolders,
+            [vehicleId]: { ...(s.saleFolders[vehicleId] ?? emptySaleFolder()), ...patch },
+          },
+        })),
 
       toggleGuideStep: (vehicleId, guideId, step) =>
         set((s) => {
@@ -341,6 +478,8 @@ export const useAppStore = create<AppState>()(
               title: `Fehlercode ${d.code} erfasst`,
               detail: d.title,
               icon: 'diagnosis' as const,
+              kind: 'note' as const,
+              source: 'app' as const,
             },
             ...s.activities,
           ],
@@ -353,11 +492,11 @@ export const useAppStore = create<AppState>()(
 
       removeDiagnosis: (id) => set((s) => ({ diagnoses: s.diagnoses.filter((d) => d.id !== id) })),
 
-      addDocument: (d) => {
+      addDocument: (d, options) => {
         const doc: VehicleDocument = { ...d, id: uid() }
         set((s) => ({
           documents: [doc, ...s.documents],
-          activities: [
+          activities: options?.log === false ? s.activities : [
             {
               id: uid(),
               vehicleId: d.vehicleId,
@@ -365,6 +504,8 @@ export const useAppStore = create<AppState>()(
               title: 'Dokument hinzugefügt',
               detail: d.title,
               icon: 'document' as const,
+              kind: 'note' as const,
+              source: 'app' as const,
             },
             ...s.activities,
           ],
@@ -375,7 +516,35 @@ export const useAppStore = create<AppState>()(
       updateDocument: (id, patch) =>
         set((s) => ({ documents: s.documents.map((d) => (d.id === id ? { ...d, ...patch } : d)) })),
 
-      removeDocument: (id) => set((s) => ({ documents: s.documents.filter((d) => d.id !== id) })),
+      removeDocument: (id) =>
+        set((s) => ({
+          documents: s.documents.filter((d) => d.id !== id),
+          // Ein Verweis ins Leere würde weiter „Beleg vorhanden" behaupten
+          activities: s.activities.map((a) =>
+            a.documentId === id ? { ...a, documentId: undefined } : a,
+          ),
+          saleFolders: Object.fromEntries(
+            Object.entries(s.saleFolders).map(([key, folder]) => [
+              key,
+              { ...folder, documentIds: folder.documentIds.filter((d) => d !== id) },
+            ]),
+          ),
+        })),
+
+      restoreDocument: (doc, activityIds, inSaleFolder) =>
+        set((s) => {
+          const folder = s.saleFolders[doc.vehicleId]
+          return {
+            documents: [doc, ...s.documents],
+            activities: s.activities.map((a) =>
+              activityIds.includes(a.id) ? { ...a, documentId: doc.id } : a,
+            ),
+            saleFolders:
+              inSaleFolder && folder
+                ? { ...s.saleFolders, [doc.vehicleId]: { ...folder, documentIds: [...folder.documentIds, doc.id] } }
+                : s.saleFolders,
+          }
+        }),
 
       addPartScan: (scan) => {
         const entry: PartScan = { ...scan, id: uid() }
@@ -477,11 +646,16 @@ export const useAppStore = create<AppState>()(
 
       updateSettings: (patch) => set((s) => ({ settings: { ...s.settings, ...patch } })),
 
-      resetAll: () => set({ ...seedState(), settings: { ...defaultSettings, onboardingDone: true } }),
+      // Wer die Bildersuche im Netz abgeschaltet hat, soll sie nicht durchs Zurücksetzen wiederbekommen
+      resetAll: () =>
+        set((s) => ({
+          ...seedState(),
+          settings: { ...defaultSettings, onboardingDone: true, webImages: s.settings.webImages },
+        })),
     }),
     {
       name: 'meraq-auto-ai',
-      version: 9,
+      version: 11,
       migrate: (persisted, from) => {
         let state = persisted as AppState
         if (!state?.vehicles) return state
@@ -557,6 +731,25 @@ export const useAppStore = create<AppState>()(
           state = { ...state, guideProgress: state.guideProgress ?? {} }
         }
 
+        // v9 → v10: Fahrzeughistorie, Verkaufsmappe, Tankbuch, Reisen und Quiz. Alte Verlaufseinträge bleiben
+        // unverändert: Ihre Herkunft ist nicht bekannt und wird nicht nachträglich erfunden.
+        if (from < 10) {
+          const fresh = seedState()
+          state = {
+            ...state,
+            saleFolders: state.saleFolders ?? fresh.saleFolders,
+            fuelEntries: state.fuelEntries ?? fresh.fuelEntries,
+            travelPlans: state.travelPlans ?? fresh.travelPlans,
+            favoriteTrips: state.favoriteTrips ?? fresh.favoriteTrips,
+            quiz: state.quiz ?? fresh.quiz,
+          }
+        }
+
+        // v10 → v11: Zuhause, Arbeitsweg und Tankgröße für die Startseite
+        if (from < 11) {
+          state = { ...state, everyday: state.everyday ?? {} }
+        }
+
         return state
       },
       // Streamende Nachrichten nicht als "pending" speichern – sonst hängen sie nach Reload
@@ -590,6 +783,22 @@ export const useVehicleActivities = () =>
   useAppStore(
     useShallow((s) => s.activities.filter((a) => a.vehicleId === s.activeVehicleId).sort(byDateDesc)),
   )
+
+export const useVehicleFuel = () =>
+  useAppStore(
+    useShallow((s) => s.fuelEntries.filter((f) => f.vehicleId === s.activeVehicleId).sort(byDateDesc)),
+  )
+
+const EMPTY_TRAVEL_PLAN = emptyTravelPlan()
+
+export const useTravelPlan = (vehicleId: string | undefined) =>
+  useAppStore((s) => (vehicleId ? s.travelPlans[vehicleId] : undefined) ?? EMPTY_TRAVEL_PLAN)
+
+const EMPTY_SALE_FOLDER = emptySaleFolder()
+
+/** Ohne Mappe immer dasselbe leere Objekt, sonst Render-Schleife wie bei NO_STEPS */
+export const useSaleFolder = (vehicleId: string | undefined) =>
+  useAppStore((s) => (vehicleId ? s.saleFolders[vehicleId] : undefined) ?? EMPTY_SALE_FOLDER)
 
 /**
  * Alle Aktivitäten, unabhängig vom aktiven Fahrzeug – Grundlage des Vergleichs

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Skeleton } from '../../components/ui'
 import { findPartImage } from '../../lib/partImage'
+import { useAppStore } from '../../store/useAppStore'
 import type { ManualHotspot, PartWebImage } from '../../types'
 
 /**
@@ -16,12 +17,13 @@ import type { ManualHotspot, PartWebImage } from '../../types'
 export function PartPhoto({ hotspot }: { hotspot: ManualHotspot }) {
   const [image, setImage] = useState<PartWebImage | null>(null)
   const [loading, setLoading] = useState(true)
+  const allowSearch = useAppStore((s) => s.settings.webImages)
 
   useEffect(() => {
     const controller = new AbortController()
     setImage(null)
     setLoading(true)
-    findPartImage(hotspot, controller.signal)
+    findPartImage(hotspot, controller.signal, allowSearch)
       .then((found) => {
         if (!controller.signal.aborted) setImage(found)
       })
@@ -29,7 +31,7 @@ export function PartPhoto({ hotspot }: { hotspot: ManualHotspot }) {
         if (!controller.signal.aborted) setLoading(false)
       })
     return () => controller.abort()
-  }, [hotspot])
+  }, [hotspot, allowSearch])
 
   if (loading) return <Skeleton className="h-40 w-full rounded-[16px]" />
   if (!image) return null

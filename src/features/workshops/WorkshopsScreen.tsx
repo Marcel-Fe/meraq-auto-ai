@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import { Clock, Globe, MapPin, Navigation, Phone, RefreshCw, Star } from 'lucide-react'
+import { Symbol3D } from '../../components/Symbol'
 import { Page, PageHeader } from '../../app/AppShell'
 import { Badge, Button, Card, EmptyState, EstimateNote, SectionTitle, Segmented, cn } from '../../components/ui'
 import { WORKSHOPS, distanceKm } from '../../data/workshops'
@@ -46,7 +47,9 @@ export default function WorkshopsScreen() {
     [position],
   )
 
-  const run = async (at: { lat: number; lon: number }, radiusKm: number) => {
+  const run = async (exact: { lat: number; lon: number }, radiusKm: number) => {
+    // Rund 100 m genau reicht für eine Umkreissuche, die Haustür muss niemand erfahren
+    const at = { lat: Math.round(exact.lat * 1000) / 1000, lon: Math.round(exact.lon * 1000) / 1000 }
     abortRef.current?.abort()
     const controller = new AbortController()
     abortRef.current = controller
@@ -167,7 +170,7 @@ export default function WorkshopsScreen() {
             {results.length === 0 ? (
               <Card>
                 <EmptyState
-                  icon={<MapPin size={22} />}
+                  icon={<Symbol3D name="werkstatt" size={56} />}
                   title="Keine Betriebe im Umkreis"
                   text="In OpenStreetMap ist hier nichts Passendes eingetragen. Vergrößere den Umkreis – auf dem Land sind 25 km oft nötig."
                 />

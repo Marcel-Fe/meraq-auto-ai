@@ -63,6 +63,8 @@ const memory = new Map<string, PartWebImage | null>()
 export async function findPartImage(
   hotspot: ManualHotspot,
   signal?: AbortSignal,
+  /** Aus in den Einstellungen: Gespeichertes zeigen, aber nichts abrufen */
+  allowSearch = true,
 ): Promise<PartWebImage | null> {
   const key = cacheKey(hotspot)
   if (memory.has(key)) return memory.get(key) ?? null
@@ -75,6 +77,8 @@ export async function findPartImage(
     memory.set(key, result)
     return result
   }
+
+  if (!allowSearch) return null
 
   const found = await search(hotspot, signal)
   // `undefined` heißt: Der Abruf ist gescheitert, nicht "es gibt kein Bild".

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { BellRing, CalendarPlus, FileText, ShieldCheck, Wrench } from 'lucide-react'
+import { CalendarPlus, FileText, ShieldCheck, Wrench } from 'lucide-react'
+import { Symbol3D } from '../../components/Symbol'
 import { Page, PageHeader } from '../../app/AppShell'
 import {
   Badge,
@@ -62,7 +63,7 @@ export default function RemindersScreen() {
       <div className="anim-fade-up space-y-6">
         {reminders.length === 0 ? (
           <EmptyState
-            icon={<BellRing size={26} />}
+            icon={<Symbol3D name="glocke" size={56} />}
             title="Noch keine Termine"
             text="Termine entstehen aus dem HU-Datum, den zeitlichen Wartungsintervallen und den Ablaufdaten Deiner Dokumente."
             action={

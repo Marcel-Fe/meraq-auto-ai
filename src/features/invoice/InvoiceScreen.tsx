@@ -16,8 +16,8 @@ import { Badge, Button, Card, EstimateNote, SectionTitle, Skeleton, cn } from '.
 import { findHotspotId, hotspotById } from '../../data/manual'
 import { repairJobsFor } from '../../data/parts'
 import { describeAiError, hasApiKey } from '../../lib/ai/client'
-import { fileToDataUrl } from '../../lib/fileStore'
-import { formatDate, formatEur, formatKm, todayIso } from '../../lib/format'
+import { fileToDataUrl, putFile } from '../../lib/fileStore'
+import { formatDate, formatEur, formatKm, todayIso, uid } from '../../lib/format'
 import { coverageOf } from '../../lib/invoiceCheck'
 import { explainInvoice } from '../../lib/invoiceExplain'
 import { useActiveVehicle, useAppStore, useVehicleMaintenance } from '../../store/useAppStore'
@@ -39,7 +39,9 @@ export default function InvoiceScreen() {
   const vehicle = useActiveVehicle()
   const maintenance = useVehicleMaintenance()
   const hourlyRate = useAppStore((s) => s.settings.hourlyRateEur)
+  const provider = useAppStore((s) => s.settings.provider)
   const addActivity = useAppStore((s) => s.addActivity)
+  const addDocument = useAppStore((s) => s.addDocument)
   const updateMaintenance = useAppStore((s) => s.updateMaintenance)
 
   const cameraRef = useRef<HTMLInputElement>(null)
@@ -51,6 +53,8 @@ export default function InvoiceScreen() {
   const [result, setResult] = useState<InvoiceExplanation | null>(null)
   const [pickedIds, setPickedIds] = useState<string[]>([])
   const [saved, setSaved] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [receiptLost, setReceiptLost] = useState(false)
 
   const jobs = useMemo(() => (vehicle ? repairJobsFor(vehicle) : []), [vehicle])
 
@@ -99,25 +103,51 @@ export default function InvoiceScreen() {
     setResult(null)
     setError('')
     setSaved(false)
+    setReceiptLost(false)
     setPickedIds([])
   }
 
   /**
    * Übernommen wird mit den Angaben des Belegs, nicht mit dem heutigen Stand:
    * Eine Rechnung von vor drei Monaten hat ihr eigenes Datum und ihren eigenen
-   * Kilometerstand.
+   * Kilometerstand. Das Foto wandert mit unter Dokumente – ohne Original wäre der
+   * Eintrag später nur eine Behauptung.
    */
-  const save = () => {
-    if (!vehicle || !result) return
+  const save = async () => {
+    if (!vehicle || !result || saving) return
+    setSaving(true)
     const date = isoOf(result.date)
+    const title = invoiceTitle(result.positions)
+
+    let documentId: string | undefined
+    try {
+      const fileKey = `doc-${uid()}`
+      await putFile(fileKey, image)
+      documentId = addDocument(
+        {
+          vehicleId: vehicle.id,
+          title,
+          category: 'Rechnung',
+          date,
+          fileKey,
+          mimeType: image.slice(5, image.indexOf(';')),
+        },
+        { log: false },
+      )
+    } catch {
+      // Die gelesenen Angaben sind auch ohne Foto etwas wert – sagen, nicht abbrechen
+      setReceiptLost(true)
+    }
+
     addActivity({
       vehicleId: vehicle.id,
       date,
-      title: result.summary.slice(0, 60) || 'Werkstattrechnung',
-      detail: [result.workshop, result.positions.map((p) => p.label).slice(0, 3).join(', ')]
-        .filter(Boolean)
-        .join(' · '),
+      title,
+      detail: result.positions.map((p) => p.label).slice(0, 3).join(', ') || undefined,
+      workshop: result.workshop,
       icon: 'invoice',
+      source: 'receipt',
+      documentId,
       costEur: result.totalGrossEur,
       mileage: result.mileage,
     })
@@ -127,6 +157,7 @@ export default function InvoiceScreen() {
         result.mileage != null ? { lastDoneAt: date, lastDoneKm: result.mileage } : { lastDoneAt: date },
       )
     }
+    setSaving(false)
     setSaved(true)
   }
 
@@ -203,6 +234,14 @@ export default function InvoiceScreen() {
               Bild vom Gerät wählen
             </Button>
           </div>
+        )}
+
+        {!result && !loading && (
+          <p className="text-[12.5px] leading-relaxed text-ink-muted">
+            Das Foto geht zusammen mit den Eckdaten Deines Fahrzeugs direkt an{' '}
+            {provider === 'google' ? 'Google' : 'Anthropic'}. Name, Adresse und Kennzeichen kannst Du
+            vorher abdecken, für die Erklärung braucht sie niemand.
+          </p>
         )}
 
         {loading && (
@@ -323,12 +362,18 @@ export default function InvoiceScreen() {
                   <span className="text-[13.5px] font-semibold">Übernommen</span>
                 </div>
                 <p className="text-[13px] leading-relaxed text-ink-muted">
-                  Der Beleg steht in Deinem Verlauf
+                  Der Eintrag steht in Deiner Fahrzeughistorie
                   {pickedIds.length > 0 && ` und ${pickedIds.length} Wartungsposition${pickedIds.length > 1 ? 'en sind' : ' ist'} aktualisiert`}
                   .
                 </p>
-                <Link to="/more" className="mt-2 inline-block text-[13px] font-medium text-brand-blue">
-                  Zum Verlauf
+                {receiptLost && (
+                  <p className="mt-2 text-[13px] leading-relaxed text-warn">
+                    Das Foto der Rechnung ließ sich nicht speichern, vermutlich ist der Speicher voll.
+                    Bewahre das Original gut auf.
+                  </p>
+                )}
+                <Link to="/history" className="mt-2 inline-block text-[13px] font-medium text-brand-blue">
+                  Zur Fahrzeughistorie
                 </Link>
               </Card>
             ) : (
@@ -337,8 +382,15 @@ export default function InvoiceScreen() {
                 <p className="mt-1 text-[12.5px] leading-relaxed text-ink-muted">
                   Gespeichert wird ein Verlaufseintrag
                   {result.totalGrossEur != null && ` über ${formatEur(result.totalGrossEur)}`}
-                  {result.date && ` vom ${formatDate(result.date)}`}.
+                  {result.date && ` vom ${formatDate(result.date)}`} mit dem Foto der Rechnung. Beides
+                  wird auf diesem Gerät gespeichert.
                 </p>
+                {!result.date && (
+                  <p className="mt-2 text-[12.5px] leading-relaxed text-warn">
+                    Das Datum war nicht lesbar. Eingetragen wird heute – ändern kannst Du es danach in
+                    der Fahrzeughistorie.
+                  </p>
+                )}
 
                 {matching.length > 0 && (
                   <div className="mt-3 space-y-2">
@@ -382,7 +434,7 @@ export default function InvoiceScreen() {
                   </div>
                 )}
 
-                <Button className="mt-3.5" full icon={<Check size={17} />} onClick={save}>
+                <Button className="mt-3.5" full loading={saving} icon={<Check size={17} />} onClick={() => void save()}>
                   Übernehmen
                 </Button>
               </Card>
@@ -404,6 +456,16 @@ export default function InvoiceScreen() {
       </div>
     </Page>
   )
+}
+
+/**
+ * Der Titel steht später auch in der Verkaufsmappe. Aus den Positionen gebaut, nicht
+ * aus der Zusammenfassung: Dort kann die KI den Namen der Werkstatt nennen.
+ */
+function invoiceTitle(positions: { label: string; partHint?: string }[]) {
+  const parts = positions.filter((p) => p.partHint)
+  const labels = (parts.length ? parts : positions).slice(0, 2).map((p) => p.label)
+  return labels.join(', ').slice(0, 60) || 'Werkstattrechnung'
 }
 
 /** Tagesangabe der KI in ein volles ISO-Datum – Unlesbares wird zu heute */

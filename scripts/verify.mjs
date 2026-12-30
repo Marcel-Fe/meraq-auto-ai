@@ -18,6 +18,9 @@ const PURE = [
   ['Rechenkerne', ['--experimental-strip-types', '--import', './scripts/ts-resolve.mjs', 'scripts/test-calc.mjs']],
   ['Kalender-Datei', ['--experimental-strip-types', '--import', './scripts/ts-resolve.mjs', 'scripts/test-ics.mjs']],
   ['Verkaufswert', ['--experimental-strip-types', '--import', './scripts/ts-resolve.mjs', 'scripts/test-value.mjs']],
+  ['Historie und Verkaufsmappe', ['--experimental-strip-types', '--import', './scripts/ts-resolve.mjs', 'scripts/test-history.mjs']],
+  ['Tankbuch, Woche, Reisen, Quiz', ['--experimental-strip-types', '--import', './scripts/ts-resolve.mjs', 'scripts/test-week.mjs']],
+  ['Alltag, Mitteilungen, freie Dienste', ['--experimental-strip-types', '--import', './scripts/ts-resolve.mjs', 'scripts/test-live.mjs']],
   ['Spracheingabe', ['--experimental-strip-types', '--import', './scripts/ts-resolve.mjs', 'scripts/test-voice.mjs']],
   ['Kostenrahmen', ['--experimental-strip-types', '--import', './scripts/ts-resolve.mjs', 'scripts/test-part-cost.mjs']],
   ['Anleitungs-Vergleich', ['--experimental-strip-types', '--import', './scripts/ts-resolve.mjs', 'scripts/test-guide-cost.mjs']],
@@ -34,6 +37,8 @@ const UI = [
   ['Werkstattsuche', 'scripts/test-workshops.mjs'],
   ['Bauteil-Suche', 'scripts/test-part-search.mjs'],
   ['Rechnung erklaeren', 'scripts/test-invoice-scan.mjs'],
+  ['Historie (Oberflaeche)', 'scripts/test-history-ui.mjs'],
+  ['Tankbuch bis Quiz (Oberflaeche)', 'scripts/test-week-ui.mjs'],
   ['Spracheingabe (Oberflaeche)', 'scripts/test-voice-input.mjs'],
 ]
 

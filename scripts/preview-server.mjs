@@ -46,7 +46,8 @@ export async function startPreview(wunschPort = 4173) {
     { stdio: 'ignore' },
   )
 
-  for (let i = 0; i < 40; i++) {
+  // Bis zu einer Minute: Auf einem ausgelasteten PC reichten 12 Sekunden nicht.
+  for (let i = 0; i < 200; i++) {
     try {
       const res = await fetch(base)
       if (res.ok) return { base, stop: () => server.kill() }

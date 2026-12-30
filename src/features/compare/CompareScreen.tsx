@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Plus, Scale } from 'lucide-react'
+import { Plus } from 'lucide-react'
+import { Symbol3D } from '../../components/Symbol'
 import { Page, PageHeader } from '../../app/AppShell'
 import {
   Badge,
@@ -51,7 +52,7 @@ export default function CompareScreen() {
         <PageHeader title="Fahrzeuge vergleichen" backTo="/more" />
         <Card>
           <EmptyState
-            icon={<Scale size={24} />}
+            icon={<Symbol3D name="waage" size={56} />}
             title="Zum Vergleichen fehlt ein zweites Fahrzeug"
             text="Lege ein weiteres Fahrzeug an – zum Beispiel eines, über dessen Kauf Du nachdenkst. Danach stellt Dir dieser Bereich Kosten, Wertverlust und Marktwert nebeneinander."
             action={

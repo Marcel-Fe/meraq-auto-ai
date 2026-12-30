@@ -142,6 +142,7 @@ export default function GuideDetailScreen() {
         title: `${guide.title} erledigt`,
         detail: `selbst erledigt nach Anleitung · bei ${formatKm(vehicle.mileage)}`,
         icon: 'repair',
+        source: 'app',
         mileage: vehicle.mileage,
       })
     }

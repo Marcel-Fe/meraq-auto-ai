@@ -162,7 +162,128 @@ export interface ActivityEntry {
   icon: 'oil' | 'invoice' | 'diagnosis' | 'reminder' | 'document' | 'mileage' | 'repair'
   costEur?: number
   mileage?: number
+  /** Art des Ereignisses. Fehlt sie bei älteren Einträgen, leitet `eventKindOf()` sie ab */
+  kind?: EventKind
+  /** Woher der Eintrag stammt. Fehlt bei Einträgen von vor Store-Version 10 */
+  source?: EntrySource
+  /** Originalbeleg unter Dokumente */
+  documentId?: string
+  workshop?: string
 }
+
+export type EventKind =
+  | 'hu'
+  | 'oil'
+  | 'inspection'
+  | 'timing-belt'
+  | 'brakes'
+  | 'tires'
+  | 'battery'
+  | 'service'
+  | 'repair'
+  | 'other'
+  /** Notiz der App selbst (Kilometerstand, Dokument abgelegt) – kein Ereignis am Fahrzeug */
+  | 'note'
+
+/**
+ * user = selbst eingetragen, receipt = von der KI am Beleg gelesen und vom
+ * Nutzer übernommen, app = beim Abhaken in der App entstanden
+ */
+export type EntrySource = 'user' | 'receipt' | 'app'
+
+/** Was der Nutzer für die Verkaufsmappe eines Fahrzeugs zusammengestellt hat */
+export interface SaleFolder {
+  /** Schlüssel der Fotos in IndexedDB; das erste ist das Titelbild */
+  photoKeys: string[]
+  priceEur?: number
+  description: string
+  equipment: string
+  defects: string
+  contact: string
+  /** Alles, was Rückschlüsse auf Person oder Fahrzeug zulässt, ist ohne Zutun aus */
+  show: Record<SaleField, boolean>
+  /** Abgewählte Einträge der Historie */
+  hiddenEntryIds: string[]
+  /** Ausdrücklich ausgewählte Originalbelege */
+  documentIds: string[]
+}
+
+export type FuelUnit = 'l' | 'kWh' | 'kg'
+
+/** Ein Tank- oder Ladevorgang */
+export interface FuelEntry {
+  id: string
+  vehicleId: string
+  date: string
+  amount: number
+  unit: FuelUnit
+  /** Voll getankt bzw. geladen – nur zwischen zwei vollen Füllungen ist der Verbrauch messbar */
+  full: boolean
+  mileage?: number
+  totalEur?: number
+}
+
+/** Die gerade geplante Reise eines Fahrzeugs */
+export interface Place {
+  label: string
+  /** Nur die Stadt, für Umgebungssuchen ohne Straße */
+  city?: string
+  lat: number
+  lon: number
+}
+
+/** Berechnete Strecke; `line` ist ausgedünnt und nur für die Karte gedacht */
+export interface RouteInfo {
+  from: Place
+  to: Place
+  km: number
+  minutes: number
+  line: [number, number][]
+  /** Wetter am Ziel, soweit der Dienst es kennt (vor allem Deutschland) */
+  weather?: LiveWeather
+}
+
+export interface LiveWeather {
+  at: string
+  temp: number
+  /** Kennung von Bright Sky, z. B. „partly-cloudy-day" */
+  icon: string
+}
+
+/** Einmal eingerichteter Alltag: Damit füllen sich die Kacheln unter „Heute" von selbst */
+export interface Everyday {
+  home?: Place
+  work?: Place
+  commute?: { km: number; minutes: number }
+  tankLiters?: number
+  weather?: LiveWeather
+}
+
+export interface TravelPlan {
+  route?: RouteInfo
+  from: string
+  to: string
+  /** Startdatum als Tag, z. B. 2026-07-04 */
+  day?: string
+  km?: number
+  /** Eigener Preis je Liter/kWh für die Kostenrechnung */
+  price?: number
+  /** Abgehakte Punkte der Checkliste */
+  done: string[]
+  own: { id: string; label: string }[]
+  /** Nummer der eigenen Pannenhilfe */
+  helpPhone: string
+}
+
+/** Tagesrunde und Gesamtstand des Quiz */
+export interface QuizState {
+  day: string
+  answers: number[]
+  played: number
+  right: number
+}
+
+export type SaleField = 'plate' | 'vin' | 'costs' | 'details' | 'contact'
 
 export type DtcSeverity = 'info' | 'warn' | 'critical'
 

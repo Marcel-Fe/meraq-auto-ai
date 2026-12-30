@@ -6,6 +6,7 @@ import { VehicleSilhouette } from './Brand'
 import { Badge, cn } from './ui'
 import { formatKm } from '../lib/format'
 import { findVehicleImage, imageKey } from '../lib/vehicleImage'
+import { mileageIsStale } from '../lib/today'
 import { useAppStore } from '../store/useAppStore'
 
 /**
@@ -62,7 +63,7 @@ export function VehicleImage({ vehicle, className }: { vehicle: Vehicle; classNa
       <img
         src={src}
         alt={`${vehicle.make} ${vehicle.model}`}
-        className={cn('object-contain', className)}
+        className={cn(!className?.includes('object-') && 'object-contain', className)}
       />
     )
   }
@@ -99,12 +100,14 @@ export function VehicleImageCredit({ vehicle, className }: { vehicle: Vehicle; c
 }
 
 export function VehicleCard({ vehicle, to = '/vehicle' }: { vehicle: Vehicle; to?: string }) {
+  const stale = mileageIsStale(vehicle)
+  const hasPhoto = !!(vehicle.photo ?? vehicle.webImage)
   return (
     <Link
       to={to}
-      className="glass flex items-center gap-3 rounded-[20px] p-3.5 transition active:scale-[.99]"
+      className="glow-aura relative flex min-h-[148px] items-center gap-3 overflow-hidden rounded-[24px] p-4 transition active:scale-[.99]"
     >
-      <div className="min-w-0 flex-1">
+      <div className="relative z-10 min-w-0 flex-1">
         <p className="text-[11.5px] font-medium text-ink-faint">Mein Fahrzeug</p>
         <p className="mt-0.5 truncate text-[19px] font-bold text-ink">
           {vehicle.make} {vehicle.model}
@@ -112,13 +115,13 @@ export function VehicleCard({ vehicle, to = '/vehicle' }: { vehicle: Vehicle; to
         <p className="tnum mt-0.5 text-[12.5px] text-ink-muted">
           {vehicle.year} · {formatKm(vehicle.mileage)}
         </p>
-        <Badge tone="ok" className="mt-2">
-          <span className="h-1.5 w-1.5 rounded-full bg-ok" />
-          Daten aktuell
+        <Badge tone={stale ? 'warn' : 'ok'} className="mt-2">
+          <span className={cn('h-1.5 w-1.5 rounded-full', stale ? 'bg-warn' : 'bg-ok')} />
+          {stale ? 'km-Stand prüfen' : 'km-Stand aktuell'}
         </Badge>
       </div>
-      <VehicleImage vehicle={vehicle} className="h-16 w-[42%] shrink-0 rounded-xl" />
-      <ChevronRight size={19} className="shrink-0 text-ink-faint" />
+      <VehicleImage vehicle={vehicle} className={hasPhoto ? 'fade-left absolute inset-y-0 right-0 h-full w-[62%] object-cover' : 'h-[92px] w-[44%] shrink-0'} />
+      <ChevronRight size={19} className="relative z-10 shrink-0 text-ink" />
     </Link>
   )
 }

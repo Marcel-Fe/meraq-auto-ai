@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { BookOpen, Clock, Search, Wrench } from 'lucide-react'
+import { Clock, Search, Wrench } from 'lucide-react'
+import { Symbol3D } from '../../components/Symbol'
 import { Page, PageHeader } from '../../app/AppShell'
 import { Badge, EmptyState, EstimateNote, Input, Segmented } from '../../components/ui'
 import { GUIDE_CATEGORIES, guidesFor } from '../../data/guides'
@@ -59,7 +60,7 @@ export default function GuidesScreen() {
 
         {list.length === 0 ? (
           <EmptyState
-            icon={<BookOpen size={26} />}
+            icon={<Symbol3D name="anleitung" size={56} />}
             title="Keine Anleitung gefunden"
             text="Frag den KI-Assistenten – er kann Dir jeden Arbeitsschritt für Dein Fahrzeug erklären."
           />

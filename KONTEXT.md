@@ -22,6 +22,8 @@ sind mögliche spätere Ausbaustufen.
 | Kein Backend, kein Login | Keine Serverkosten, kein Datenschutzrisiko, für einen Einzelentwickler wartbar |
 | Daten in localStorage + IndexedDB | Alles bleibt auf dem Gerät. Bilder in IndexedDB, weil localStorage bei ~5 MB endet |
 | KI mit Schlüssel des Nutzers | Kein Proxy nötig, keine KI-Kosten für den Betreiber, Schlüssel verlässt das Gerät nicht |
+| Verkaufsmappe als PDF statt Link | Ein Link bräuchte einen Server mit fremden Fahrzeugdaten. Das PDF entsteht auf dem Gerät |
+| Schrift Inter liegt bei | Von Google geladen ginge bei jedem Start die IP-Adresse des Nutzers dorthin |
 | Zwei KI-Anbieter zur Wahl | Google ist kostenlos und macht den Einstieg möglich, Anthropic liefert die beste Qualität. Ein Schlüssel des Betreibers wäre im Browser auslesbar — deshalb bringt jeder seinen eigenen mit |
 | HashRouter | GitHub Pages liefert bei Pfad-Routen 404 — Hash-Routen funktionieren immer |
 | Tailwind v4 mit `@theme` | Design-Tokens direkt in CSS, keine separate Config-Datei |
@@ -82,7 +84,11 @@ Alle Typen in [src/types.ts](src/types.ts), Zustand in [src/store/useAppStore.ts
 ```
 Vehicle          Fahrzeugstammdaten inkl. Zustand und Neupreis (Basis der Wertschätzung)
 MaintenanceItem  Wartungsposition mit km- und Monatsintervall
-ActivityEntry    Verlaufseintrag (Ölwechsel, Rechnung, km-Stand …)
+ActivityEntry    Verlaufseintrag mit Art (kind), Herkunft (source) und Beleg (documentId)
+SaleFolder       Verkaufsmappe je Fahrzeug, inkl. was gezeigt werden darf (show)
+FuelEntry        Tankvorgang oder Ladung; ohne „voll" und km-Stand kein Verbrauch
+TravelPlan       Ziel, Strecke, Urlaubscheck je Fahrzeug
+QuizState        Stand der Tagesrunde
 DiagnosisEntry   erfasster Fehlercode inkl. KI-Erklärung
 VehicleDocument  Dokument-Metadaten; die Datei liegt unter fileKey in IndexedDB
 ChatThread       Unterhaltung mit dem Assistenten

@@ -29,3 +29,8 @@ screenshots
 # Hilfsskript beim Debuggen
 scripts/debug.mjs
 screenshots/fahrzeuge
+
+# Zugangsdaten - niemals versionieren
+.env
+.env.*
+!.env.example

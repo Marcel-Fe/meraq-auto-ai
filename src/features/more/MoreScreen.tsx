@@ -1,45 +1,11 @@
 import { useMemo, useState } from 'react'
-import {
-  BadgeEuro,
-  BellRing,
-  BookOpen,
-  Box,
-  Calculator,
-  CircleHelp,
-  Crosshair,
-  Droplet,
-  FileSpreadsheet,
-  FileText,
-  Gauge,
-  HelpCircle,
-  MapPin,
-  PiggyBank,
-  Receipt,
-  RotateCcw,
-  Scale,
-  Search,
-  Settings,
-  Shield,
-  ShieldCheck,
-  ShoppingCart,
-  Stethoscope,
-  TrendingUp,
-  Wrench,
-} from 'lucide-react'
+import { CircleHelp, HelpCircle, Infinity as InfinityIcon } from 'lucide-react'
 import { HomeHeader, Page } from '../../app/AppShell'
 import { Card, EstimateNote, Row, RowGroup, SectionTitle, Sheet } from '../../components/ui'
+import { Symbol3D } from '../../components/Symbol'
+import { SERVICES_TEXT } from '../../data/services'
 import { useActiveVehicle, useVehicleActivities } from '../../store/useAppStore'
 import { formatDate, formatEur, formatRelative } from '../../lib/format'
-
-const ACTIVITY_ICONS = {
-  oil: Droplet,
-  invoice: Receipt,
-  diagnosis: Stethoscope,
-  reminder: BellRing,
-  document: FileText,
-  mileage: Gauge,
-  repair: Wrench,
-}
 
 const INFO_TOPICS: Record<string, { title: string; body: string }> = {
   insurance: {
@@ -90,6 +56,23 @@ Wichtig: Es muss zeitnah und unveränderbar geführt werden – lose Zettel oder
 
 In dieser Version protokolliert MERAQ Deine Kilometerstände und Werkstattbesuche. Ein finanzamtstaugliches Fahrtenbuch ist bewusst nicht enthalten, weil es hohe formale Anforderungen hat.`,
   },
+  privacy: {
+    title: 'Datenschutz',
+    body: `**Was gespeichert wird**
+Fahrzeuge, Historie, Belege, Tankbuch, Orte und Unterhaltungen liegen nur in diesem Browser auf Deinem Gerät. MERAQ bekommt sie nicht. Es gibt kein Konto, keine Werbung und keine Auswertung Deiner Nutzung.
+
+**Welche Dienste die App nutzt**
+${SERVICES_TEXT}
+
+**Woher die App kommt**
+Die App liegt bei GitHub Pages. Beim Laden sieht GitHub Deine IP-Adresse.
+
+**Löschen**
+Einzelnes löschst Du direkt beim Eintrag, alles zusammen in den Einstellungen unter „Alles zurücksetzen“. Was ein Dienst schon beantwortet hat, liegt bei ihm und nicht bei MERAQ.
+
+**Verantwortlich und Kontakt**
+Name, Anschrift und E-Mail stehen im Impressum auf meraq.app.`,
+  },
   help: {
     title: 'Hilfe & Kontakt',
     body: `**Wie aktiviere ich den KI-Assistenten?**
@@ -99,7 +82,7 @@ Einstellungen öffnen, Anbieter wählen, Schlüssel eintragen, auf „Speichern 
 Beim ersten Start ist ein Beispielfahrzeug hinterlegt, damit Du alles ausprobieren kannst. Unter „Mein Fahrzeug" legst Du Dein eigenes an und kannst das Beispiel löschen.
 
 **Wo liegen meine Daten?**
-Ausschließlich in diesem Browser. Es gibt keinen Server und kein Konto. Löschst Du die Browserdaten oder die App vom Homescreen samt Daten, sind sie weg – exportiere sie vorher in den Einstellungen.
+Gespeichert sind sie nur in diesem Browser. Es gibt keinen MERAQ-Server und kein Konto. ${SERVICES_TEXT} Löschst Du die Browserdaten oder die App vom Homescreen samt Daten, ist alles weg. Der Export in den Einstellungen sichert die Angaben, aber keine Fotos und Dokumente.
 
 **Wie bekomme ich die App auf den Homescreen?**
 iPhone: Teilen-Symbol → „Zum Home-Bildschirm". Android: Menü → „App installieren".`,
@@ -146,40 +129,76 @@ export default function MoreScreen() {
         )}
 
         <section>
+          <SectionTitle title="Fahrzeugakte" />
+          <RowGroup>
+            <Row
+              icon={<Symbol3D name="historie" size={32} />}
+              title="Fahrzeughistorie"
+              subtitle="Alle Arbeiten und Belege auf einem Zeitstrahl"
+              to="/history"
+            />
+            <Row
+              icon={<Symbol3D name="dokumente" size={32} />}
+              title="Dokumente"
+              subtitle="Fahrzeugschein, Rechnungen, HU-Bericht"
+              to="/documents"
+            />
+            <Row
+              icon={<Symbol3D name="tanken" size={32} />}
+              title="Tank- und Ladebuch"
+              subtitle="Zeigt, was Dein Auto wirklich verbraucht"
+              to="/fuel"
+            />
+            <Row
+              icon={<Symbol3D name="kalender" size={32} />}
+              title="Meine Woche"
+              subtitle="Kilometer, Ausgaben und Verbrauch"
+              to="/week"
+            />
+            <Row
+              icon={<Symbol3D name="verkaufen" size={32} />}
+              title="Verkaufsmappe"
+              subtitle="Fotos, Daten und Historie als PDF für Käufer"
+              to="/sale"
+            />
+          </RowGroup>
+        </section>
+
+        <section>
           <SectionTitle title="Werkstatt-Werkzeuge" />
           <RowGroup>
             <Row
-              icon={<Crosshair size={17} />}
+              icon={<Symbol3D name="kamera" size={32} />}
               title="Teil im Foto finden"
               subtitle="Motorraum fotografieren, KI markiert die Bauteile"
               to="/part-finder"
             />
             <Row
-              icon={<PiggyBank size={17} />}
+              icon={<Symbol3D name="sparschwein" size={32} />}
               title="Was kostet mich das Auto?"
               subtitle="Wertverlust, Steuer, Sprit und Wartung pro Monat"
               to="/costs"
             />
             <Row
-              icon={<FileSpreadsheet size={17} />}
+              icon={<Symbol3D name="formular" size={32} />}
               title="Kostenvoranschlag"
               subtitle="Positionen zusammenstellen wie in der Werkstatt"
               to="/quote"
             />
             <Row
-              icon={<Search size={17} />}
+              icon={<Symbol3D name="lupe" size={32} />}
               title="Fahrzeug nachschlagen"
               subtitle="Gebrauchtwagen prüfen, ohne ihn anzulegen"
               to="/lookup"
             />
             <Row
-              icon={<BellRing size={17} />}
+              icon={<Symbol3D name="glocke" size={32} />}
               title="Erinnerungen"
               subtitle="HU, Wartung und Ablaufdaten in Deinen Kalender legen"
               to="/reminders"
             />
             <Row
-              icon={<Scale size={17} />}
+              icon={<Symbol3D name="waage" size={32} />}
               title="Fahrzeuge vergleichen"
               subtitle="Kosten, Wertverlust und Marktwert nebeneinander"
               to="/compare"
@@ -190,64 +209,35 @@ export default function MoreScreen() {
         <section>
           <SectionTitle title="Alle Bereiche" />
           <RowGroup>
-            <Row icon={<Stethoscope size={17} />} title="Diagnose" to="/diagnosis" />
-            <Row icon={<Wrench size={17} />} title="Wartungsplan" to="/maintenance" />
-            <Row icon={<Box size={17} />} title="Handbuch" to="/manual" />
-            <Row icon={<BookOpen size={17} />} title="Anleitungen" to="/guides" />
-            <Row icon={<TrendingUp size={17} />} title="Marktwert" to="/value" />
-            <Row icon={<ShoppingCart size={17} />} title="Teile & Preise" to="/parts" />
-            <Row icon={<Calculator size={17} />} title="Reparaturkosten" to="/repair-costs" />
-            <Row icon={<MapPin size={17} />} title="Werkstatt finden" to="/workshops" />
+            <Row icon={<Symbol3D name="diagnose" size={32} />} title="Diagnose" to="/diagnosis" />
+            <Row icon={<Symbol3D name="wartung" size={32} />} title="Wartungsplan" to="/maintenance" />
+            <Row icon={<Symbol3D name="handbuch" size={32} />} title="Handbuch" to="/manual" />
+            <Row icon={<Symbol3D name="anleitung" size={32} />} title="Anleitungen" to="/guides" />
+            <Row icon={<Symbol3D name="marktwert" size={32} />} title="Marktwert" to="/value" />
+            <Row icon={<Symbol3D name="bremse" size={32} />} title="Teile & Preise" to="/parts" />
+            <Row icon={<Symbol3D name="rechner" size={32} />} title="Reparaturkosten" to="/repair-costs" />
+            <Row icon={<Symbol3D name="werkstatt" size={32} />} title="Werkstatt finden" to="/workshops" />
+            <Row icon={<Symbol3D name="strom" size={32} />} title="Auto-Quiz" to="/quiz" />
           </RowGroup>
         </section>
 
         <section>
           <SectionTitle title="Rund ums Fahrzeug" />
           <RowGroup>
-            <Row icon={<Shield size={17} />} title="Versicherungen" onClick={() => setTopic('insurance')} />
-            <Row icon={<BadgeEuro size={17} />} title="Steuern & Abgaben" onClick={() => setTopic('tax')} />
-            <Row icon={<ShieldCheck size={17} />} title="HU / AU-Termine" onClick={() => setTopic('hu')} />
-            <Row icon={<RotateCcw size={17} />} title="Rückruf-Check" onClick={() => setTopic('recall')} />
-            <Row icon={<FileText size={17} />} title="Fahrtenbuch" onClick={() => setTopic('logbook')} />
+            <Row icon={<Symbol3D name="erste-hilfe" size={32} />} title="Versicherungen" onClick={() => setTopic('insurance')} />
+            <Row icon={<Symbol3D name="euro" size={32} />} title="Steuern & Abgaben" onClick={() => setTopic('tax')} />
+            <Row icon={<Symbol3D name="schild" size={32} />} title="HU / AU-Termine" onClick={() => setTopic('hu')} />
+            <Row icon={<Symbol3D name="warndreieck" size={32} />} title="Rückruf-Check" onClick={() => setTopic('recall')} />
+            <Row icon={<Symbol3D name="notiz" size={32} />} title="Fahrtenbuch" onClick={() => setTopic('logbook')} />
           </RowGroup>
-        </section>
-
-        <section>
-          <SectionTitle title="Vollständige Aktivitäten" action={`${activities.length}`} />
-          {activities.length === 0 ? (
-            <Card>
-              <p className="py-3 text-center text-[13px] text-ink-faint">
-                Noch keine Aktivitäten erfasst.
-              </p>
-            </Card>
-          ) : (
-            <RowGroup>
-              {activities.map((a) => {
-                const Icon = ACTIVITY_ICONS[a.icon] ?? FileText
-                return (
-                  <Row
-                    key={a.id}
-                    icon={<Icon size={17} />}
-                    title={a.title}
-                    subtitle={`${a.detail ? `${a.detail} · ` : ''}${formatDate(a.date)}`}
-                    right={
-                      a.costEur != null ? (
-                        <span className="tnum shrink-0 text-[13.5px] font-medium">
-                          {formatEur(a.costEur)}
-                        </span>
-                      ) : undefined
-                    }
-                  />
-                )
-              })}
-            </RowGroup>
-          )}
         </section>
 
         <section>
           <SectionTitle title="App" />
           <RowGroup>
-            <Row icon={<Settings size={17} />} title="Einstellungen" to="/settings" />
+            <Row icon={<InfinityIcon size={17} />} title="MERAQ Welt" subtitle="Auto, Familie und Tiere" to="/ecosystem" />
+            <Row icon={<Symbol3D name="einstellungen" size={32} />} title="Einstellungen" to="/settings" />
+            <Row icon={<Symbol3D name="schild" size={32} />} title="Datenschutz" onClick={() => setTopic('privacy')} />
             <Row icon={<HelpCircle size={17} />} title="Hilfe & Kontakt" onClick={() => setTopic('help')} />
           </RowGroup>
         </section>
@@ -274,6 +264,11 @@ export default function MoreScreen() {
                 )}
               </p>
             ))}
+            {(topic === 'privacy' || topic === 'help') && (
+              <a href="https://meraq.app/impressum" target="_blank" rel="noreferrer" className="flex min-h-11 items-center font-medium text-brand-blue">
+                Impressum und Kontakt öffnen
+              </a>
+            )}
             <div className="flex items-start gap-2 rounded-xl bg-white/4 px-3 py-2.5 text-[12px] text-ink-faint">
               <CircleHelp size={14} className="mt-0.5 shrink-0" />
               Frag den KI-Assistenten, wenn Du dazu etwas Konkretes zu Deinem Fahrzeug wissen willst.

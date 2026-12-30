@@ -17,6 +17,10 @@ Grundregeln:
 
 Formatierung: einfaches Markdown (Absätze, "-"-Listen, **fett** für Kernaussagen). Keine Überschriften-Ebenen, keine Tabellen.`
 
+/**
+ * Fahrgestellnummer und Kennzeichen fehlen hier absichtlich: Sie sind für fast keine
+ * Frage nötig. Nur die Teilesuche schickt die Nummer mit und sagt es am Knopf.
+ */
 export function vehicleContext(v: Vehicle | null, diagnoses: DiagnosisEntry[] = []): string {
   if (!v) return 'Der Nutzer hat noch kein Fahrzeug angelegt. Frage nach Marke, Modell und Baujahr, bevor du konkret wirst.'
 
@@ -30,7 +34,6 @@ export function vehicleContext(v: Vehicle | null, diagnoses: DiagnosisEntry[] = 
     v.firstRegistration ? `- Erstzulassung: ${formatDate(v.firstRegistration)}` : '',
     v.huDue ? `- Nächste HU: ${formatDate(v.huDue)}` : '',
     `- Zustand laut Nutzer: ${v.condition}`,
-    v.vin ? `- Fahrgestellnummer: ${v.vin}` : '',
   ].filter(Boolean)
 
   if (openCodes.length) {

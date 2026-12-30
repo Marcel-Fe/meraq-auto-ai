@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect } from 'react'
 import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { BottomNav } from './AppShell'
+import { ErrorBoundary } from './ErrorBoundary'
 import { useAppStore } from '../store/useAppStore'
 import { Skeleton } from '../components/ui'
 
@@ -30,6 +31,16 @@ const Costs = lazy(() => import('../features/costs/CostsScreen'))
 const QuoteBuilder = lazy(() => import('../features/quote/QuoteScreen'))
 const Reminders = lazy(() => import('../features/reminders/RemindersScreen'))
 const Compare = lazy(() => import('../features/compare/CompareScreen'))
+const History = lazy(() => import('../features/history/HistoryScreen'))
+const Fuel = lazy(() => import('../features/fuel/FuelScreen'))
+const Week = lazy(() => import('../features/week/WeekScreen'))
+const Travel = lazy(() => import('../features/travel/TravelScreen'))
+const RoutePage = lazy(() => import('../features/travel/RouteScreen'))
+const Discover = lazy(() => import('../features/discover/DiscoverScreen'))
+const Notices = lazy(() => import('../features/notices/NoticesScreen'))
+const Ecosystem = lazy(() => import('../features/ecosystem/EcosystemScreen'))
+const Quiz = lazy(() => import('../features/quiz/QuizScreen'))
+const Sale = lazy(() => import('../features/sale/SaleScreen'))
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -59,6 +70,7 @@ export function App() {
   return (
     <HashRouter>
       <ScrollToTop />
+      <ErrorBoundary>
       <Suspense fallback={<LoadingPage />}>
         <Routes>
           <Route path="/onboarding" element={<Onboarding />} />
@@ -88,6 +100,16 @@ export function App() {
                     <Route path="/invoice" element={<Invoice />} />
                     <Route path="/reminders" element={<Reminders />} />
                     <Route path="/compare" element={<Compare />} />
+                    <Route path="/history" element={<History />} />
+                    <Route path="/sale" element={<Sale />} />
+                    <Route path="/fuel" element={<Fuel />} />
+                    <Route path="/week" element={<Week />} />
+                    <Route path="/travel" element={<Travel />} />
+                    <Route path="/route" element={<RoutePage />} />
+                    <Route path="/discover" element={<Discover />} />
+                    <Route path="/notifications" element={<Notices />} />
+                    <Route path="/ecosystem" element={<Ecosystem />} />
+                    <Route path="/quiz" element={<Quiz />} />
                     <Route path="/workshops" element={<Workshops />} />
                     <Route path="/more" element={<More />} />
                     <Route path="/assistant" element={<Assistant />} />
@@ -101,6 +123,7 @@ export function App() {
           />
         </Routes>
       </Suspense>
+      </ErrorBoundary>
     </HashRouter>
   )
 }
