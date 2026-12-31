@@ -20,11 +20,13 @@ import type {
 } from '../types'
 import { demoActivities, demoDiagnoses, demoVehicle } from '../data/demoVehicle'
 import { defaultMaintenance } from '../lib/maintenance'
+import { fileKeysOf, type Profile } from '../lib/backup'
 import { deleteFile } from '../lib/fileStore'
 import { todayIso, uid } from '../lib/format'
 import { eventKindOfMaintenance } from '../lib/history'
 import { emptySaleFolder } from '../lib/saleFolder'
 import { emptyTravelPlan } from '../lib/travel'
+import type { Filing } from '../lib/receiptScan'
 
 export type AiModel = 'claude-sonnet-5' | 'claude-opus-5' | 'claude-haiku-4-5-20251001'
 
@@ -45,6 +47,14 @@ interface Settings {
   onboardingDone: boolean
   /** Darf die App ein frei lizenziertes Fahrzeugfoto aus dem Netz holen? */
   webImages: boolean
+  /** Wann zuletzt eine Sicherung gespeichert wurde */
+  lastBackupAt?: string
+  /** Fotos, die nach dem Einspielen einer Sicherung übrig sind; `sweepFiles` räumt sie weg */
+  staleFiles?: string[]
+  /** Eigener kostenloser Schlüssel für echte Spritpreise (Tankerkönig) */
+  fuelKey?: string
+  /** Tankt Super E10 statt E5 */
+  e10?: boolean
 }
 
 interface AppState {
@@ -102,6 +112,9 @@ interface AppState {
   saveFuel: (entry: FuelEntry) => void
   removeFuel: (id: string) => void
 
+  /** Legt einen gescannten Beleg mit allen Folgen ab und gibt zurück, wie sich das zurücknehmen lässt */
+  fileReceipt: (filing: Filing) => () => void
+
   // Reisen und Quiz
   updateEveryday: (patch: Partial<Everyday>) => void
   updateTravelPlan: (vehicleId: string, patch: Partial<TravelPlan>) => void
@@ -144,6 +157,7 @@ interface AppState {
   newThread: () => string
   setActiveThread: (id: string) => void
   removeThread: (id: string) => void
+  restoreThread: (thread: ChatThread, index: number, active: boolean) => void
   appendMessage: (threadId: string, msg: ChatThread['messages'][number]) => void
   patchMessage: (threadId: string, msgId: string, patch: Partial<ChatThread['messages'][number]>) => void
 
@@ -153,6 +167,8 @@ interface AppState {
   // Einstellungen
   updateSettings: (patch: Partial<Settings>) => void
   resetAll: () => void
+  /** Ersetzt den ganzen Bestand durch eine Sicherung. Schlüssel und Bildersuche bleiben, wie sie auf diesem Gerät sind */
+  restoreBackup: (data: object, version: number, profile?: Partial<Profile>) => void
 }
 
 function seedState() {
@@ -223,6 +239,115 @@ const defaultSettings: Settings = {
   hourlyRateEur: 110,
   onboardingDone: false,
   webImages: true,
+}
+
+/** Steigt mit jeder Änderung am gespeicherten Aufbau, siehe migrateState */
+export const STORE_VERSION = 11
+
+function migrateState(persisted: unknown, from: number): AppState {
+  let state = persisted as AppState
+  if (!state?.vehicles) return state
+
+  // v1 → v2: der Wartungsplan hängt jetzt am Fahrzeug (Motorrad, Lkw, Elektro …)
+  // und wird für alle bestehenden Fahrzeuge neu aufgebaut. Erledigte Stände bleiben.
+  if (from < 2) {
+    state = {
+      ...state,
+      maintenance: state.vehicles.flatMap((v) =>
+        mergeMaintenance((state.maintenance ?? []).filter((m) => m.vehicleId === v.id), v),
+      ),
+    }
+  }
+
+  // v2 → v3: Kostenvoranschläge kamen dazu
+  if (from < 3) {
+    state = { ...state, quotes: state.quotes ?? [] }
+  }
+
+  // v3 → v4: Wartungspositionen sind anpassbar. Bestehende Positionen stammen
+  // alle aus dem Standardplan – sie gelten deshalb als weder selbst angelegt
+  // noch angepasst, damit ein späterer Neuaufbau sie aktualisieren darf.
+  if (from < 4) {
+    state = {
+      ...state,
+      maintenance: (state.maintenance ?? []).map((m) => ({
+        ...m,
+        custom: m.custom ?? false,
+        edited: m.edited ?? false,
+      })),
+    }
+  }
+
+  // v4 → v5: gemerkte Foto-Analysen aus dem Teilefinder kamen dazu
+  if (from < 5) {
+    state = { ...state, partScans: state.partScans ?? [] }
+  }
+
+  // v5 → v6: Fahrzeugbilder aus freien Quellen. Bestandsnutzer bekommen die
+  // Funktion aktiv, können sie aber in den Einstellungen abschalten.
+  if (from < 6) {
+    state = {
+      ...state,
+      settings: { ...state.settings, webImages: state.settings?.webImages ?? true },
+    }
+  }
+
+  // v6 → v7: Die KI läuft jetzt wahlweise über Google (kostenlos) oder Anthropic.
+  // Wer schon einen Anthropic-Schlüssel hinterlegt hat, bleibt dort – ein stiller
+  // Anbieterwechsel würde einen laufenden Assistenten unbrauchbar machen.
+  if (from < 7) {
+    const s = state.settings ?? defaultSettings
+    state = {
+      ...state,
+      settings: {
+        ...defaultSettings,
+        ...s,
+        provider: s.apiKey?.trim() ? 'anthropic' : 'google',
+        googleApiKey: s.googleApiKey ?? '',
+        googleModel: s.googleModel ?? defaultSettings.googleModel,
+      },
+    }
+  }
+
+  // v7 → v8: Die Werkstattsuche merkt sich ihr letztes Ergebnis
+  if (from < 8) {
+    state = { ...state, workshopSearch: state.workshopSearch ?? null }
+  }
+
+  // v8 → v9: Anleitungen merken sich die abgehakten Schritte
+  if (from < 9) {
+    state = { ...state, guideProgress: state.guideProgress ?? {} }
+  }
+
+  // v9 → v10: Fahrzeughistorie, Verkaufsmappe, Tankbuch, Reisen und Quiz. Alte Verlaufseinträge bleiben
+  // unverändert: Ihre Herkunft ist nicht bekannt und wird nicht nachträglich erfunden.
+  if (from < 10) {
+    const fresh = seedState()
+    state = {
+      ...state,
+      saleFolders: state.saleFolders ?? fresh.saleFolders,
+      fuelEntries: state.fuelEntries ?? fresh.fuelEntries,
+      travelPlans: state.travelPlans ?? fresh.travelPlans,
+      favoriteTrips: state.favoriteTrips ?? fresh.favoriteTrips,
+      quiz: state.quiz ?? fresh.quiz,
+    }
+  }
+
+  // v10 → v11: Zuhause, Arbeitsweg und Tankgröße für die Startseite
+  if (from < 11) {
+    state = { ...state, everyday: state.everyday ?? {} }
+  }
+
+  return state
+}
+
+/** Nimmt nur zurück, was seitdem niemand geändert hat. Spätere Einträge bleiben */
+function takeBack<T extends object>(now: T, before?: T, after?: T): T {
+  if (!before || !after) return now
+  const out = { ...now }
+  for (const key of new Set([...Object.keys(before), ...Object.keys(after)]) as Set<keyof T>)
+    if (before[key] !== after[key] && now[key] === after[key]) out[key] = before[key]
+  return out
 }
 
 export const useAppStore = create<AppState>()(
@@ -397,20 +522,58 @@ export const useAppStore = create<AppState>()(
 
       removeFuel: (id) => set((s) => ({ fuelEntries: s.fuelEntries.filter((f) => f.id !== id) })),
 
-      updateEveryday: (patch) =>
+      fileReceipt: ({ vehicleId, fuel, document, activity, vehiclePatch, maintenance }) => {
+        const before = get()
+        const vehicle = before.vehicles.find((v) => v.id === vehicleId)
+        const items = before.maintenance.filter((m) => maintenance.some((x) => x.id === m.id))
+        if (fuel) get().saveFuel(fuel)
         set((s) => ({
-          everyday: { ...s.everyday, ...patch },
-          // Reisen „von zu Hause" tragen den Ort in der Strecke. Ohne das hier bliebe er nach dem Löschen dort stehen
-          ...('home' in patch &&
-            patch.home !== s.everyday.home && {
-              travelPlans: Object.fromEntries(
-                Object.entries(s.travelPlans).map(([id, p]) => [
-                  id,
-                  p.route && !p.from.trim() ? { ...p, route: undefined, km: p.km === p.route.km ? undefined : p.km } : p,
-                ]),
-              ),
-            }),
-        })),
+          documents: document ? [document, ...s.documents] : s.documents,
+          activities: activity ? [activity, ...s.activities] : s.activities,
+          vehicles: s.vehicles.map((v) =>
+            v.id === vehicleId
+              ? { ...v, ...vehiclePatch, ...((activity?.mileage ?? 0) > v.mileage && { mileage: activity?.mileage, mileageUpdatedAt: activity?.date }) }
+              : v,
+          ),
+          maintenance: s.maintenance.map((m) => {
+            const patch = maintenance.find((x) => x.id === m.id)?.patch
+            // Alte Belege nachreichen darf einen neueren Stand nicht zurückdrehen
+            return patch && !(m.lastDoneAt && patch.lastDoneAt && +new Date(m.lastDoneAt) > +new Date(patch.lastDoneAt)) ? { ...m, ...patch } : m
+          }),
+        }))
+        const after = get()
+        return () =>
+          set((s) => ({
+            fuelEntries: s.fuelEntries.filter((f) => f.id !== fuel?.id),
+            documents: s.documents.filter((d) => d.id !== document?.id),
+            activities: s.activities.filter((a) => a.id !== activity?.id),
+            vehicles: s.vehicles.map((v) => (v.id === vehicleId ? takeBack(v, vehicle, after.vehicles.find((x) => x.id === v.id)) : v)),
+            maintenance: s.maintenance.map((m) => takeBack(m, items.find((x) => x.id === m.id), after.maintenance.find((x) => x.id === m.id))),
+          }))
+      },
+
+      updateEveryday: (patch) =>
+        set((s) => {
+          const { home, work } = s.everyday
+          const next = { ...s.everyday, ...patch }
+          const gone = [home, work].flatMap((p) => (p && p !== next.home && p !== next.work ? p : []))
+          return {
+          everyday: next,
+          // Reisen von oder zu diesen Orten tragen sie in sich. Ohne das hier blieben sie nach dem Löschen dort stehen
+          ...((gone.length > 0 || home !== next.home) && {
+            travelPlans: Object.fromEntries(
+              Object.entries(s.travelPlans).map(([id, p]) => {
+                const isGone = (label: string, at?: { lat: number; lon: number }) =>
+                  gone.some((g) => g.label === label.trim() || (at && at.lat === g.lat && at.lon === g.lon))
+                const target = isGone(p.to, p.route?.to)
+                const start = isGone(p.from, p.route?.from)
+                if (!target && !start && !(p.route && !p.from.trim() && home !== next.home)) return [id, p]
+                return [id, { ...p, to: target ? '' : p.to, from: start ? '' : p.from, route: undefined, km: p.km === p.route?.km ? undefined : p.km }]
+              }),
+            ),
+          }),
+          }
+        }),
 
       updateTravelPlan: (vehicleId, patch) =>
         set((s) => ({
@@ -615,6 +778,17 @@ export const useAppStore = create<AppState>()(
           return { threads, activeThreadId: s.activeThreadId === id ? (threads[0]?.id ?? null) : s.activeThreadId }
         }),
 
+      restoreThread: (thread, index, active) =>
+        set((s) => ({
+          // Eine beim Löschen abgebrochene Antwort schriebe sonst für immer weiter
+          threads: [
+            ...s.threads.slice(0, index),
+            { ...thread, messages: thread.messages.map((m) => ({ ...m, pending: false })) },
+            ...s.threads.slice(index),
+          ],
+          activeThreadId: active ? thread.id : s.activeThreadId,
+        })),
+
       appendMessage: (threadId, msg) =>
         set((s) => ({
           threads: s.threads.map((t) =>
@@ -652,106 +826,30 @@ export const useAppStore = create<AppState>()(
           ...seedState(),
           settings: { ...defaultSettings, onboardingDone: true, webImages: s.settings.webImages },
         })),
+
+      restoreBackup: (data, version, profile) =>
+        set((s) => {
+          const empty = { ...seedState(), maintenance: [], activities: [], diagnoses: [] }
+          const { settings: _settings, ...restored } = migrateState({ ...empty, ...data, settings: s.settings }, version)
+          return {
+            ...restored,
+            // Der Assistent zeigt nur die offene Unterhaltung, sonst wären die alten nicht zu erreichen
+            activeThreadId: restored.threads[0]?.id ?? null,
+            settings: {
+              ...s.settings,
+              onboardingDone: true,
+              userName: profile?.userName ?? s.settings.userName,
+              hourlyRateEur: profile?.hourlyRateEur ?? s.settings.hourlyRateEur,
+              // Ein „Aus“ zieht mit um, ein „An“ überstimmt die Wahl auf diesem Gerät nicht
+              webImages: s.settings.webImages && profile?.webImages !== false,
+            },
+          }
+        }),
     }),
     {
       name: 'meraq-auto-ai',
-      version: 11,
-      migrate: (persisted, from) => {
-        let state = persisted as AppState
-        if (!state?.vehicles) return state
-
-        // v1 → v2: der Wartungsplan hängt jetzt am Fahrzeug (Motorrad, Lkw, Elektro …)
-        // und wird für alle bestehenden Fahrzeuge neu aufgebaut. Erledigte Stände bleiben.
-        if (from < 2) {
-          state = {
-            ...state,
-            maintenance: state.vehicles.flatMap((v) =>
-              mergeMaintenance((state.maintenance ?? []).filter((m) => m.vehicleId === v.id), v),
-            ),
-          }
-        }
-
-        // v2 → v3: Kostenvoranschläge kamen dazu
-        if (from < 3) {
-          state = { ...state, quotes: state.quotes ?? [] }
-        }
-
-        // v3 → v4: Wartungspositionen sind anpassbar. Bestehende Positionen stammen
-        // alle aus dem Standardplan – sie gelten deshalb als weder selbst angelegt
-        // noch angepasst, damit ein späterer Neuaufbau sie aktualisieren darf.
-        if (from < 4) {
-          state = {
-            ...state,
-            maintenance: (state.maintenance ?? []).map((m) => ({
-              ...m,
-              custom: m.custom ?? false,
-              edited: m.edited ?? false,
-            })),
-          }
-        }
-
-        // v4 → v5: gemerkte Foto-Analysen aus dem Teilefinder kamen dazu
-        if (from < 5) {
-          state = { ...state, partScans: state.partScans ?? [] }
-        }
-
-        // v5 → v6: Fahrzeugbilder aus freien Quellen. Bestandsnutzer bekommen die
-        // Funktion aktiv, können sie aber in den Einstellungen abschalten.
-        if (from < 6) {
-          state = {
-            ...state,
-            settings: { ...state.settings, webImages: state.settings?.webImages ?? true },
-          }
-        }
-
-        // v6 → v7: Die KI läuft jetzt wahlweise über Google (kostenlos) oder Anthropic.
-        // Wer schon einen Anthropic-Schlüssel hinterlegt hat, bleibt dort – ein stiller
-        // Anbieterwechsel würde einen laufenden Assistenten unbrauchbar machen.
-        if (from < 7) {
-          const s = state.settings ?? defaultSettings
-          state = {
-            ...state,
-            settings: {
-              ...defaultSettings,
-              ...s,
-              provider: s.apiKey?.trim() ? 'anthropic' : 'google',
-              googleApiKey: s.googleApiKey ?? '',
-              googleModel: s.googleModel ?? defaultSettings.googleModel,
-            },
-          }
-        }
-
-        // v7 → v8: Die Werkstattsuche merkt sich ihr letztes Ergebnis
-        if (from < 8) {
-          state = { ...state, workshopSearch: state.workshopSearch ?? null }
-        }
-
-        // v8 → v9: Anleitungen merken sich die abgehakten Schritte
-        if (from < 9) {
-          state = { ...state, guideProgress: state.guideProgress ?? {} }
-        }
-
-        // v9 → v10: Fahrzeughistorie, Verkaufsmappe, Tankbuch, Reisen und Quiz. Alte Verlaufseinträge bleiben
-        // unverändert: Ihre Herkunft ist nicht bekannt und wird nicht nachträglich erfunden.
-        if (from < 10) {
-          const fresh = seedState()
-          state = {
-            ...state,
-            saleFolders: state.saleFolders ?? fresh.saleFolders,
-            fuelEntries: state.fuelEntries ?? fresh.fuelEntries,
-            travelPlans: state.travelPlans ?? fresh.travelPlans,
-            favoriteTrips: state.favoriteTrips ?? fresh.favoriteTrips,
-            quiz: state.quiz ?? fresh.quiz,
-          }
-        }
-
-        // v10 → v11: Zuhause, Arbeitsweg und Tankgröße für die Startseite
-        if (from < 11) {
-          state = { ...state, everyday: state.everyday ?? {} }
-        }
-
-        return state
-      },
+      version: STORE_VERSION,
+      migrate: migrateState,
       // Streamende Nachrichten nicht als "pending" speichern – sonst hängen sie nach Reload
       partialize: (s) => ({
         ...s,
@@ -763,6 +861,23 @@ export const useAppStore = create<AppState>()(
     },
   ),
 )
+
+/**
+ * Löscht vorgemerkte Fotos, auf die nichts mehr verweist. Läuft auch beim Start der App,
+ * falls sie mitten im Einspielen oder vor dem Schließen der Meldung beendet wurde.
+ */
+export async function sweepFiles() {
+  const { settings, updateSettings } = useAppStore.getState()
+  const marked = settings.staleFiles
+  if (!marked?.length) return
+  const used = new Set(fileKeysOf(useAppStore.getState() as unknown as Record<string, unknown>))
+  try {
+    for (const key of marked) if (!used.has(key)) await deleteFile(key)
+    updateSettings({ staleFiles: undefined })
+  } catch {
+    // Bleibt vorgemerkt, der nächste Start versucht es wieder
+  }
+}
 
 // ---- Selektoren ----
 //

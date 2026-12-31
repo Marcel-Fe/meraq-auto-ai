@@ -258,20 +258,57 @@ Erledigt ✅
     PDF), Live-Spritpreise, Verkehr und Wetter (bräuchten Anbieter), Push-Nachrichten (dafür die
     Kalender-Erinnerungen), OBD, Verknüpfung mit anderen MERAQ-Apps.
 
-21. **Aussehen nah am Entwurf, 3D-Symbole im MERAQ-Aura-Flow-Stil** (30.12.2026, noch nicht veröffentlicht) —
+21. **Aussehen nah am Entwurf, 3D-Symbole im MERAQ-Aura-Flow-Stil** (30.12.2026) —
     neue Seiten Mitteilungen `/notifications`, Route `/route`, Entdecken `/discover`, MERAQ Welt `/ecosystem`;
     echte Fotos, Karte, Wetter und Strecke (`lib/live.ts`). 54 Symbole in `src/assets/symbols/`: 45 mit KI
     (Codex) erzeugt, 9 aus MERAQ Family kopiert. Punkt 20 nennt Wetter noch als „nicht gebaut“, das ist überholt.
 
+22. **Auto-Quiz neu gestaltet und Tank-Berater** (31.12.2026):
+    - **Quiz** `/quiz`: 3D-Motiv je Frage, Antworten A/B/C, Erklärung mit Rückmeldung, Pokal am Ende. Dafür 9 neue Symbole.
+    - **Tank-Berater** `/refuel` (`lib/fuelAdvice.ts`): vergleicht bis zu drei Tankstellen nach Gesamtkosten samt Umweg.
+      Bleiben bei der Ankunft weniger als 15 km Reserve, rät er nicht dorthin; unter 50 Cent Vorteil zählt der kürzere Weg.
+      Preise trägt der Nutzer ein. Live-Preise brauchen einen Schlüssel, der nicht in die öffentliche App darf.
+
+23. **Sichern und umziehen** `/backup` (31.12.2026; `lib/backup.ts`): alles samt Fotos in
+    einer Datei, Einspielen mit Vorschau und „Rückgängig“. Die Datei gilt beim Einlesen als fremd: Nur bekannte Felder
+    mit passendem Inhalt kommen durch. Übrige Fotos sind in `settings.staleFiles` vorgemerkt, `sweepFiles()` räumt sie weg.
+
+24. **Kleiner Mechaniker** `/mechanic` (31.12.2026; `data/symptoms.ts`): vom Bemerkten
+    (Geräusch, Warnleuchte, Geruch …) zu Dringlichkeit, leuchtendem Bauteil im 3D-Modell, Selbstprüfung und Kosten.
+    Läuft ohne KI und ohne Netz; die KI-Frage wird nur vorbereitet, abschicken muss der Nutzer.
+
+25. **Teil beim Händler anfragen** (31.12.2026; `lib/partRequest.ts`): In jedem Teil unter
+    `/parts` steht eine fertige Anfrage zum Senden oder Kopieren. HSN und TSN sind neue Felder am Fahrzeug, der
+    Fahrzeugschein-Scan liest sie mit. Kennzeichen steht nie darin, die Fahrgestellnummer nur nach einem Haken.
+
+26. **Nachgezogen** (31.12.2026): Liste aller Unterhaltungen im Assistenten mit Löschen und
+    „Rückgängig“; der Kostenvoranschlag enthält keine Fahrgestellnummer mehr; der Schein-Scan sagt, dass das ganze Foto
+    an den KI-Anbieter geht; Sicherheitsupdates der Pakete. Übrig sind 4 mittlere Meldungen von `npm audit` in
+    `workbox-build`, das nur beim Bauen läuft. Nicht mit `--force` beheben, das stuft `vite-plugin-pwa` zurück.
+
+27. **Beleg scannen und einsortieren** `/scan` (31.12.2026; `lib/receiptScan.ts`): Foto → Art,
+    Fahrzeug, Betrag, Menge, Kilometer, erledigte Wartung. Die KI liest nur ab, die Ablage entscheidet der Code. Mehrere
+    Fotos laufen nacheinander durch. Alte Belege drehen einen neueren Wartungsstand nicht zurück. Rückgängig gibt es
+    immer nur für den letzten Beleg, weil Kilometer und Wartung aufeinander aufbauen. Mit echter KI noch nicht getestet.
+
+28. **Echte Spritpreise** (31.12.2026; `lib/fuelPrices.ts`): Tankerkönig mit dem eigenen
+    Schlüssel des Nutzers (Einstellungen), darum ohne Zwischenstelle. Nur auf Tippen, höchstens 25 km, Quelle CC BY 4.0.
+    Kein Schlüssel und auch nicht der Demo-Schlüssel des Anbieters darf im Quelltext stehen.
+
+29. **„Wohin möchtest Du?“** (31.12.2026; `lib/computeTrip.ts`, `lib/tripPlan.ts`,
+    `lib/nearby.ts`): Ziel auf der Startseite → `/route` mit Kosten, Pausen, Restaurants, Tankstopp, Vorhersage und
+    „Darauf achten“ (Maut, HU, Wartung, Wetter). Keine Mautpreise, sie wären schnell veraltet. Der verdrängte Reiseplan
+    liegt fürs Rückgängig nur im Arbeitsspeicher (`lib/tripUndo.ts`), nie im Browser-Verlauf.
+
 ## Als Nächstes
 
 Ziele und Reihenfolge stehen in `../WUENSCHE_ALLTAGSBEGLEITER.md` (nicht im öffentlichen Repository).
-Erster Kandidat: Tank-Berater.
+Zuerst: Beleg-Scan mit echten Belegen und echter KI prüfen.
 
 ## Offen
 
-- **Sicherung mit Fotos und Wiederherstellen.** Der Export enthält nur Text, einen Import gibt es
-  nicht. Wer das Handy wechselt, verliert Belege und Fotos.
+- **Sicherung mit Passwort.** Die Datei ist lesbar für jeden, der sie hat. Ein freiwilliges Passwort wäre möglich,
+  vergessen hieße aber: alles weg.
 - Der Standard-Wartungsplan nimmt beim Anlegen „zuletzt erledigt"-Werte an (60 % des Intervalls).
   Hinweise daraus heißen deshalb „Laut Wartungsplan".
 
@@ -280,7 +317,7 @@ Erster Kandidat: Tank-Berater.
 - **OBD-Anbindung** — braucht eine native Hülle (Capacitor) mit Bluetooth-Zugriff
 - **Werkstattmodus** — mehrere Fahrzeuge, Kundenzuordnung, Auftragsverwaltung
 - **Backend mit Konto** — nur wenn Synchronisierung über mehrere Geräte gewünscht ist.
-  Bis dahin ersetzt der JSON-Export in den Einstellungen das Backup.
+  Bis dahin gibt es „Sichern und umziehen“.
 - **AR-Modus** — WebXR ist auf iOS stark eingeschränkt; realistisch erst mit nativer Hülle
 
 ## Bewusst nicht geplant

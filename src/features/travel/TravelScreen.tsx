@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { Check, ChevronRight, MapPinned, Navigation, Pencil, Phone, Plus, X } from 'lucide-react'
 import { HomeHeader, Page } from '../../app/AppShell'
 import { Button, Card, Field, Input, SectionTitle, cn } from '../../components/ui'
@@ -15,7 +15,7 @@ import { useActiveVehicle, useAppStore, useTravelPlan } from '../../store/useApp
 import { WEATHER_MAX_AGE_MS, WEATHER_TEXT, findWeather, formatDuration, shownWeather } from '../../lib/live'
 import { breaksFor, routeUrl, telHref, tripCost } from '../../lib/travel'
 import { formatEur, formatKm, uid } from '../../lib/format'
-import type { TravelPlan } from '../../types'
+import { forgetTrip, tripUndo } from '../../lib/tripUndo'
 import { TripSheet } from './TripSheet'
 
 const GROUPS = ['Fahrzeug', 'Papiere', 'An Bord'] as const
@@ -29,23 +29,17 @@ export default function TravelScreen() {
   const plan = useTravelPlan(vehicle?.id)
   const home = useAppStore((s) => s.everyday.home)
   const updateTravelPlan = useAppStore((s) => s.updateTravelPlan)
-  const planned = useLocation().state as { planned: string; before: Partial<TravelPlan> } | null
   const [editing, setEditing] = useState(false)
   const [own, setOwn] = useState('')
-  const [undo, setUndo] = useState<{ text: string; back: () => void } | null>(() =>
-    planned && vehicle
-      ? { text: `${planned.planned} ist eingeplant`, back: () => {
-          const { before } = planned
-          // Ein inzwischen gelöschtes Zuhause darf nicht über die alte Strecke zurückkommen
-          const gone = !before.from?.trim() && !useAppStore.getState().everyday.home
-          updateTravelPlan(vehicle.id, gone ? { ...before, route: undefined, km: undefined } : before)
-        } }
-      : null,
-  )
+  const [undo, setUndo] = useState<{ text: string; back: () => void } | null>(() => {
+    const planned = tripUndo(vehicle?.id)
+    return planned && { text: `${planned.name} ist eingeplant`, back: planned.back }
+  })
 
   const route = plan.route
   const vehicleId = vehicle?.id
-  const over = !!plan.day && +new Date(plan.day) < Date.now() - 86_400_000
+  // Ohne Reisetag gilt die Fahrt für heute, danach wird nicht mehr nach dem Wetter gefragt
+  const over = plan.day ? +new Date(plan.day) < Date.now() - 86_400_000 : !!route?.weather && Date.now() - +new Date(route.weather.at) > 86_400_000
   const asked = route?.weather?.at
   useEffect(() => {
     if (!vehicleId || !route || !asked || over || Date.now() - +new Date(asked) < WEATHER_MAX_AGE_MS) return
@@ -295,7 +289,10 @@ export default function TravelScreen() {
             undo.back()
             setUndo(null)
           }}
-          onDismiss={() => setUndo(null)}
+          onDismiss={() => {
+            forgetTrip()
+            setUndo(null)
+          }}
         />
       )}
     </Page>

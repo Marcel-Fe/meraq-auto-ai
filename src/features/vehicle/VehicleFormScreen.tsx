@@ -1,5 +1,5 @@
-import { useMemo, useRef, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { AlertTriangle, Info, ScanLine, Save, Sparkles } from 'lucide-react'
 import { Page, PageHeader } from '../../app/AppShell'
 import { Button, Card, Field, Input, SectionTitle, Segmented, Select, cn } from '../../components/ui'
@@ -8,6 +8,7 @@ import { estimateListPrice } from '../../lib/valuation'
 import { vehicleProfile } from '../../lib/vehicleProfile'
 import { fileToDataUrl } from '../../lib/fileStore'
 import { decodeVin } from '../../lib/vin'
+import { cleanHsn, cleanTsn } from '../../lib/partRequest'
 import { formatEur } from '../../lib/format'
 import { askAiStructured, describeAiError, hasApiKey, userMessage } from '../../lib/ai/client'
 import { SYSTEM_REGISTRATION } from '../../lib/ai/prompts'
@@ -37,6 +38,8 @@ const SCAN_FIELDS = [
   'variant',
   'firstRegistration',
   'vin',
+  'hsn',
+  'tsn',
   'plate',
   'fuel',
   'powerKw',
@@ -53,6 +56,8 @@ const FIELD_LABELS: Record<ScanField, string> = {
   variant: 'Variante (D.2)',
   firstRegistration: 'Erstzulassung (B)',
   vin: 'Fahrgestellnummer (E)',
+  hsn: 'HSN (2.1)',
+  tsn: 'TSN (2.2)',
   plate: 'Kennzeichen (A)',
   fuel: 'Kraftstoff (P.3)',
   powerKw: 'Leistung (P.2)',
@@ -67,6 +72,8 @@ interface RegistrationResult {
   variant?: string
   firstRegistration?: string
   vin?: string
+  hsn?: string
+  tsn?: string
   plate?: string
   fuel?: FuelType
   powerKw?: number
@@ -93,6 +100,8 @@ const REGISTRATION_SCHEMA = {
     variant: { type: 'string', description: 'Typ/Variante/Version aus Feld D.2' },
     firstRegistration: { type: 'string', description: 'Erstzulassung aus Feld B im Format JJJJ-MM-TT' },
     vin: { type: 'string', description: 'Fahrzeug-Identifizierungsnummer aus Feld E, 17 Stellen' },
+    hsn: { type: 'string', description: 'Herstellerschlüsselnummer aus Feld 2.1, 4 Ziffern, z. B. "0603"' },
+    tsn: { type: 'string', description: 'Typschlüsselnummer: die ersten 3 Stellen aus Feld 2.2' },
     plate: { type: 'string', description: 'Amtliches Kennzeichen, z. B. "M-BR 6156"' },
     fuel: {
       type: 'string',
@@ -123,6 +132,8 @@ const emptyForm: FormState = {
   year: new Date().getFullYear() - 5,
   mileage: 0,
   vin: '',
+  hsn: '',
+  tsn: '',
   plate: '',
   fuel: 'Benzin',
   transmission: 'Schaltgetriebe',
@@ -150,6 +161,17 @@ export default function VehicleFormScreen() {
 
   // Fahrzeugschein-Scan: füllt das Formular vor, gespeichert wird trotzdem erst
   // über "Fahrzeug anlegen" – der Nutzer sieht also jeden Wert vorher.
+  // Aus der Händler-Anfrage kommt man wegen genau dieses Feldes, das Formular ist lang
+  const hsnRef = useRef<HTMLDivElement>(null)
+  const [params] = useSearchParams()
+  const wantsHsn = params.get('feld') === 'hsn'
+  useEffect(() => {
+    if (!wantsHsn) return
+    // Erst nach dem Sprung an den Seitenanfang, den die App bei jedem Seitenwechsel macht
+    const timer = setTimeout(() => hsnRef.current?.scrollIntoView({ block: 'center' }), 60)
+    return () => clearTimeout(timer)
+  }, [wantsHsn])
+
   const scanRef = useRef<HTMLInputElement>(null)
   const [scanning, setScanning] = useState(false)
   const [scanError, setScanError] = useState('')
@@ -203,6 +225,8 @@ export default function VehicleFormScreen() {
         ;(patch as Record<string, unknown>)[field] = value
         filled.push(field)
       }
+      if (patch.hsn) patch.hsn = cleanHsn(String(patch.hsn))
+      if (patch.tsn) patch.tsn = cleanTsn(String(patch.tsn))
       // Das Baujahr steht nicht eigens im Schein – es ergibt sich aus der Erstzulassung
       const regYear = res.firstRegistration ? new Date(res.firstRegistration).getFullYear() : NaN
       if (Number.isFinite(regYear) && regYear > 1900) patch.year = regYear
@@ -275,8 +299,9 @@ export default function VehicleFormScreen() {
             <div className="min-w-0 flex-1">
               <p className="text-[14px] font-semibold">Fahrzeugschein abfotografieren</p>
               <p className="mt-1 text-[12.5px] leading-relaxed text-ink-muted">
-                Die KI liest Marke, Typ, Erstzulassung, Leistung, Hubraum und CO₂ aus und füllt das
-                Formular vor. Gespeichert wird nichts – Du prüfst jeden Wert selbst.
+                Die KI liest Fahrzeugdaten, Kennzeichen und Fahrgestellnummer aus und füllt das Formular
+                vor. Das ganze Foto geht dafür an Deinen KI-Anbieter: Decke Name und Anschrift vorher ab.
+                In der App landet erst etwas, wenn Du speicherst.
               </p>
             </div>
           </div>
@@ -525,6 +550,26 @@ export default function VehicleFormScreen() {
                 )}
               </div>
             )}
+            <div ref={hsnRef} className="grid grid-cols-2 gap-3">
+              <Field label="HSN (Hersteller)" hint={hintFor('hsn', 'Feld 2.1, vier Ziffern (alter Schein: zu 2)')}>
+                <Input
+                  inputMode="numeric"
+                  value={form.hsn ?? ''}
+                  onChange={(e) => set('hsn', cleanHsn(e.target.value))}
+                  placeholder="0603"
+                  className="font-mono"
+                />
+              </Field>
+              <Field label="TSN (Typ)" hint={hintFor('tsn', 'Feld 2.2, erste drei Stellen (alter Schein: zu 3)')}>
+                <Input
+                  value={form.tsn ?? ''}
+                  onChange={(e) => set('tsn', cleanTsn(e.target.value))}
+                  placeholder="ABC"
+                  autoCapitalize="characters"
+                  className="font-mono"
+                />
+              </Field>
+            </div>
             <Field label="Kennzeichen" hint={hintFor('plate')}>
               <Input
                 value={form.plate ?? ''}

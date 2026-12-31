@@ -25,10 +25,11 @@ function tx<T>(mode: IDBTransactionMode, fn: (store: IDBObjectStore) => IDBReque
   return openDb().then(
     (db) =>
       new Promise<T>((resolve, reject) => {
-        const store = db.transaction(STORE, mode).objectStore(STORE)
-        const req = fn(store)
-        req.onsuccess = () => resolve(req.result)
-        req.onerror = () => reject(req.error)
+        const transaction = db.transaction(STORE, mode)
+        const req = fn(transaction.objectStore(STORE))
+        // Erst der Abschluss zählt: Bei vollem Speicher bricht der Browser nach dem Erfolg der Anfrage noch ab
+        transaction.oncomplete = () => resolve(req.result)
+        transaction.onabort = transaction.onerror = () => reject(transaction.error ?? req.error)
       }),
   )
 }
@@ -57,15 +58,18 @@ export async function fileToDataUrl(file: File, maxEdge = 1600): Promise<string>
   })
 
   const scale = Math.min(1, maxEdge / Math.max(img.width, img.height))
-  if (scale === 1 && raw.length < 900_000) return raw
 
   const canvas = document.createElement('canvas')
   canvas.width = Math.round(img.width * scale)
   canvas.height = Math.round(img.height * scale)
   const ctx = canvas.getContext('2d')
   if (!ctx) return raw
+  // Durchsichtiges würde im JPEG schwarz
+  ctx.fillStyle = '#fff'
+  ctx.fillRect(0, 0, canvas.width, canvas.height)
   ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
-  return canvas.toDataURL('image/jpeg', 0.85)
+  // Immer neu gespeichert: Der Aufnahmeort im Original geht dabei verloren
+  return canvas.toDataURL('image/jpeg', scale === 1 ? 0.92 : 0.85)
 }
 
 /** "data:image/jpeg;base64,..." → { mediaType, data } für die Anthropic-API */

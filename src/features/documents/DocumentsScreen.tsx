@@ -396,6 +396,13 @@ export default function DocumentsScreen() {
 
       <div className="anim-fade-up space-y-5">
         {/* Hier landen die Rechnungen – der Weg zum Verstehen gehört daneben */}
+        <Link to="/scan" className="glow-blue flex items-center gap-3 rounded-[18px] p-3.5 active:scale-[.99]">
+          <Symbol3D name="kamera" size={46} />
+          <span className="min-w-0 flex-1">
+            <span className="block text-[15px] font-semibold">Scannen und einsortieren lassen</span>
+            <span className="block text-[12.5px] leading-snug text-ink-muted">Rechnung, HU-Bericht, Fahrzeugschein oder Tankbeleg</span>
+          </span>
+        </Link>
         <Link to="/invoice">
           <Card className="border-brand-teal/30 transition active:scale-[.99]">
             <div className="flex items-center gap-3">

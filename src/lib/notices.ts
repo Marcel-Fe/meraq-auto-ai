@@ -96,8 +96,8 @@ export function notices(
       group: 'fuel',
       tone: 'danger',
       title: electric ? 'Bald laden' : 'Bald tanken',
-      text: `Geschätzt noch ${tank.percent} %, das reicht für etwa ${nr(tank.kmLeft, 0)} km.`,
-      to: '/fuel',
+      text: `Geschätzt noch ${tank.percent} %, das reicht für etwa ${nr(tank.kmLeft, 0)} km. Vergleiche, wo es sich lohnt.`,
+      to: '/refuel',
     })
   }
 

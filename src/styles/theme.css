@@ -170,6 +170,11 @@ button {
   border: 1px solid rgba(245, 158, 11, 0.4);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 14px 30px -20px rgba(57, 139, 255, 0.8);
 }
+@utility glow-ok {
+  background: linear-gradient(135deg, rgba(34, 197, 94, 0.32), rgba(12, 30, 36, 0.88) 62%);
+  border: 1px solid rgba(34, 197, 94, 0.55);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 14px 30px -20px rgba(34, 197, 94, 0.8);
+}
 @utility glow-danger {
   background: linear-gradient(135deg, rgba(239, 68, 68, 0.28), rgba(32, 16, 30, 0.86) 62%);
   border: 1px solid rgba(239, 68, 68, 0.45);
@@ -316,6 +321,53 @@ button {
 }
 .anim-spin {
   animation: meraq-spin 0.9s linear infinite;
+}
+
+/* Quiz: Motiv schwebt, Treffer federt, Fehler wackelt, Funken fliegen von der Mitte weg */
+@keyframes meraq-float {
+  50% {
+    transform: translateY(-7px) rotate(1.5deg);
+  }
+}
+@keyframes meraq-pop {
+  0% {
+    transform: scale(0.94);
+  }
+  55% {
+    transform: scale(1.035);
+  }
+}
+@keyframes meraq-shake {
+  20%,
+  60% {
+    transform: translateX(-6px);
+  }
+  40%,
+  80% {
+    transform: translateX(6px);
+  }
+}
+@keyframes meraq-spark {
+  from {
+    transform: rotate(var(--a)) translateY(-20px) scale(0.4);
+    opacity: 1;
+  }
+  to {
+    transform: rotate(var(--a)) translateY(var(--d)) scale(1);
+    opacity: 0;
+  }
+}
+.anim-float {
+  animation: meraq-float 4.5s ease-in-out infinite;
+}
+.anim-pop {
+  animation: meraq-pop 0.4s ease-out;
+}
+.anim-shake {
+  animation: meraq-shake 0.4s ease-in-out;
+}
+.anim-spark {
+  animation: meraq-spark 0.95s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .skeleton {

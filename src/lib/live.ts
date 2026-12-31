@@ -1,4 +1,5 @@
 import type { LiveWeather, Place, RouteInfo } from '../types'
+import { MY_LOCATION } from './travel'
 
 /**
  * Freie Dienste ohne Schlüssel und Konto. Gefragt wird nur nach einem Tippen des
@@ -97,6 +98,59 @@ export async function findWeather(place: Place, signal?: AbortSignal): Promise<L
   const w = (await getJson<BrightSky>(`https://api.brightsky.dev/current_weather?${at}`, signal)).weather
   if (w?.temperature == null || !Number.isFinite(w.temperature)) return null
   return { at: new Date().toISOString(), temp: Math.round(w.temperature), icon: w.icon && Object.hasOwn(WEATHER_TEXT, w.icon) ? w.icon : '' }
+}
+
+/** Ort und Land zu einem Punkt der Strecke */
+export async function placeAt(at: { lat: number; lon: number }, signal?: AbortSignal): Promise<{ city?: string; country?: string }> {
+  const query = new URLSearchParams({ lat: at.lat.toFixed(2), lon: at.lon.toFixed(2), lang: 'de' })
+  const data = await getJson<{ features?: { properties: { city?: string; name?: string; county?: string; type?: string; countrycode?: string } }[] }>(
+    `https://photon.komoot.io/reverse?${query}`,
+    signal,
+  )
+  const p = data.features?.[0]?.properties
+  const text = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : undefined)
+  return { city: text(p?.city) ?? (p?.type === 'city' ? text(p.name) : undefined) ?? text(p?.county), country: text(p?.countrycode)?.toUpperCase() }
+}
+
+export interface DayForecast {
+  min: number
+  max: number
+  rainMm: number
+  snow: boolean
+}
+
+/** Vorhersage für die Stunden von 6 bis 21 Uhr. Reicht nur gut eine Woche voraus, danach nichts */
+export async function findForecast(place: Place, day: string, signal?: AbortSignal): Promise<DayForecast | undefined> {
+  const next = new Date(`${day}T12:00:00`)
+  if (Number.isNaN(+next)) return undefined
+  next.setDate(next.getDate() + 1)
+  const last = `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}-${String(next.getDate()).padStart(2, '0')}`
+  const query = new URLSearchParams({ lat: place.lat.toFixed(2), lon: place.lon.toFixed(2), date: day, last_date: last, tz: 'Europe/Berlin' })
+  const data = await getJson<{ weather?: { timestamp: string; temperature: number | null; precipitation: number | null; icon: string | null }[] }>(
+    `https://api.brightsky.dev/weather?${query}`,
+    signal,
+  )
+  const hours = (data.weather ?? []).filter((h) => String(h.timestamp).startsWith(day) && Number(String(h.timestamp).slice(11, 13)) >= 6 && Number(String(h.timestamp).slice(11, 13)) <= 21)
+  const temps = hours.map((h) => h.temperature).filter((t): t is number => Number.isFinite(t))
+  if (temps.length < 6) return undefined
+  return {
+    min: Math.round(Math.min(...temps)),
+    max: Math.round(Math.max(...temps)),
+    rainMm: Math.round(hours.reduce((s, h) => s + (Number(h.precipitation) || 0), 0) * 10) / 10,
+    snow: hours.some((h) => h.icon === 'snow' || h.icon === 'sleet'),
+  }
+}
+
+/** Fragt den Standort einmal ab. Der Ort heißt bewusst nur „Mein Standort“ */
+export function currentPlace(): Promise<Place> {
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) return reject(new Error('Dein Browser kennt keinen Standort.'))
+    navigator.geolocation.getCurrentPosition(
+      (pos) => resolve({ label: MY_LOCATION, lat: coarse(pos.coords.latitude), lon: coarse(pos.coords.longitude) }),
+      (err) => reject(new Error(err.code === err.PERMISSION_DENIED ? 'Der Standort ist nicht freigegeben. Erlaube ihn oder trage den Ort ein.' : 'Der Standort ließ sich nicht ermitteln. Trage den Ort ein.')),
+      { timeout: 10_000, maximumAge: 120_000 },
+    )
+  })
 }
 
 export const WEATHER_TEXT: Record<string, string> = {

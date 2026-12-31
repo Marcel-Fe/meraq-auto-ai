@@ -53,7 +53,7 @@ export class WorkshopSearchError extends Error {
   }
 }
 
-interface OverpassElement {
+export interface OverpassElement {
   type: string
   id: number
   lat?: number
@@ -86,8 +86,10 @@ async function request(query: string, signal?: AbortSignal): Promise<OverpassEle
       signal: controller.signal,
     })
     if (!res.ok) throw new WorkshopSearchError(`Overpass antwortete mit ${res.status}`)
-    const data = await res.json()
-    return data.elements ?? []
+    const data = (await res.json()) as { elements?: unknown; remark?: unknown } | null
+    // Bei Überlast kommt Status 200 mit leerer Liste und einem Vermerk; das ist kein „nichts gefunden“
+    if (!Array.isArray(data?.elements) || /runtime error/i.test(String(data.remark ?? ''))) throw new WorkshopSearchError('Overpass antwortete unvollständig')
+    return data.elements as OverpassElement[]
   } finally {
     clearTimeout(timer)
     signal?.removeEventListener('abort', onAbort)
@@ -104,32 +106,21 @@ export interface SearchOptions {
 }
 
 /**
- * Sucht Werkstätten im Umkreis.
- *
  * Bei einer Überlastmeldung wird genau einmal wiederholt – das hebt die
  * Erfolgsquote gemessen von rund zwei Dritteln auf etwa neun von zehn Versuchen.
  * Schlägt auch das fehl, kommt ein `WorkshopSearchError` mit einem Text, der dem
  * Nutzer sagt, was los ist.
  */
-export async function searchWorkshops(opts: SearchOptions): Promise<FoundWorkshop[]> {
-  const query = buildQuery(
-    opts.lat,
-    opts.lon,
-    Math.round(opts.radiusKm * 1000),
-    shopTypesFor(opts.vehicle),
-    opts.limit ?? 60,
-  )
-
-  let elements: OverpassElement[]
+export async function queryOsm(query: string, signal?: AbortSignal): Promise<OverpassElement[]> {
   try {
-    elements = await request(query, opts.signal)
+    return await request(query, signal)
   } catch (err) {
     if (isAborted(err)) throw err
     // Ein zweiter Versuch: Die Überlastung des öffentlichen Dienstes ist meist kurz
     await new Promise((r) => setTimeout(r, 1200))
-    if (opts.signal?.aborted) throw new DOMException('Abgebrochen', 'AbortError')
+    if (signal?.aborted) throw new DOMException('Abgebrochen', 'AbortError')
     try {
-      elements = await request(query, opts.signal)
+      return await request(query, signal)
     } catch (second) {
       if (isAborted(second)) throw second
       throw new WorkshopSearchError(
@@ -137,6 +128,14 @@ export async function searchWorkshops(opts: SearchOptions): Promise<FoundWorksho
       )
     }
   }
+}
+
+/** Sucht Werkstätten im Umkreis, die nächsten zuerst */
+export async function searchWorkshops(opts: SearchOptions): Promise<FoundWorkshop[]> {
+  const elements = await queryOsm(
+    buildQuery(opts.lat, opts.lon, Math.round(opts.radiusKm * 1000), shopTypesFor(opts.vehicle), opts.limit ?? 60),
+    opts.signal,
+  )
 
   return elements
     .map((el) => toWorkshop(el, opts.lat, opts.lon))

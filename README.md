@@ -53,9 +53,12 @@ Kilometerstand und Antrieb reichen — den Rest kannst Du später ergänzen.
 | **Handbuch** | Bauteile antippen → Funktion, typische Probleme, KI-Vertiefung |
 | **Anleitungen** | 10 Schritt-für-Schritt-Anleitungen mit Werkzeug-, Material- und Sicherheitshinweisen |
 | **Marktwert** | Schätzung mit vollständig offengelegter Rechnung, Verlauf, Verkaufswege |
-| **Teile & Preise** | Original / OEM / Aftermarket / Gebraucht im Vergleich |
+| **Teile & Preise** | Original / OEM / Aftermarket / Gebraucht im Vergleich, fertige Anfrage an den Händler |
 | **Reparaturkosten** | Ersatzteile + Arbeitszeit × Stundensatz, Stundensatz einstellbar |
 | **Dokumente** | Fahrzeugschein, Rechnungen, HU-Bericht fotografieren; KI liest sie aus |
+| **Beleg scannen** | Tankbeleg, Rechnung, HU-Bericht oder Fahrzeugschein fotografieren, die App sortiert ein |
+| **Wohin möchtest Du?** | Ziel eingeben: Strecke, Kosten, Pausen mit Restaurants, Tankstopp, Maut und Wetter |
+| **Wo tanken?** | Lohnt sich der Umweg? Mit eigenem Tankerkönig-Schlüssel samt echten Preisen in Deutschland |
 | **Werkstatt** | Liste mit Entfernung über Deinen Standort |
 | **KI-Assistent** | Chat mit Fahrzeugkontext, Fotos analysieren, Antworten in Echtzeit |
 | **Teil im Foto finden** | Motorraum fotografieren → die KI markiert die Bauteile direkt im Bild und erklärt jedes |
@@ -83,11 +86,12 @@ sobald Hubraum und CO₂-Wert aus dem Fahrzeugschein eingetragen sind.
 
 ## Deine Daten
 
-Alles bleibt in Deinem Browser (localStorage und IndexedDB). Kein Konto, kein Server,
-keine Übertragung — außer Deinen Fragen an die KI, die direkt an Anthropic gehen.
+Alles bleibt in Deinem Browser (localStorage und IndexedDB). Kein Konto, kein MERAQ-Server.
+Fragen und Fotos an die KI gehen direkt an Deinen Anbieter (Google oder Anthropic). Orte, Strecken, Wetter, Werkstätten,
+Spritpreise und Fahrzeugfotos holt die App bei freien Diensten; welche das sind, steht in den Einstellungen unter „Daten“.
 
-Löschst Du die Browserdaten, sind die Fahrzeugdaten weg. Unter **Einstellungen → Daten
-exportieren** bekommst Du eine JSON-Sicherung (ohne API-Schlüssel).
+Löschst Du die Browserdaten, sind die Fahrzeugdaten weg. Unter **Mehr → Sichern und
+umziehen** speicherst Du alles samt Fotos in eine Datei (ohne API-Schlüssel) und spielst sie wieder ein.
 
 ## Für Entwickler
 

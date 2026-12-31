@@ -120,7 +120,6 @@ export default function QuoteScreen() {
       `KOSTENVORANSCHLAG (Schätzung)`,
       ``,
       `Fahrzeug: ${vehicle.make} ${vehicle.model}, ${vehicle.year}`,
-      vehicle.vin ? `Fahrgestellnummer: ${vehicle.vin}` : '',
       `Kilometerstand: ${vehicle.mileage.toLocaleString('de-DE')} km`,
       `Datum: ${formatDate(quote.createdAt)}`,
       `Stundensatz: ${formatEur(quote.hourlyRateEur)}`,

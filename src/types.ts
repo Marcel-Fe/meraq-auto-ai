@@ -17,6 +17,10 @@ export interface Vehicle {
   /** Datum der letzten Kilometerstand-Erfassung (ISO) */
   mileageUpdatedAt: string
   vin?: string
+  /** Herstellerschlüsselnummer (Feld 2.1), vier Ziffern */
+  hsn?: string
+  /** Typschlüsselnummer (Feld 2.2, erste drei Stellen) */
+  tsn?: string
   plate?: string
   fuel: FuelType
   transmission: Transmission
@@ -268,6 +272,8 @@ export interface TravelPlan {
   km?: number
   /** Eigener Preis je Liter/kWh für die Kostenrechnung */
   price?: number
+  /** So viele Kilometer reicht der Tank oder Akku noch */
+  rangeKm?: number
   /** Abgehakte Punkte der Checkliste */
   done: string[]
   own: { id: string; label: string }[]

@@ -197,7 +197,7 @@ if (!/Google behält sich vor|zur\s+Verbesserung seiner Modelle/.test(settings))
 }
 
 // --- Schlüssel eintragen und prüfen ---
-await page.locator('input[type="password"]').fill('AIzaTestSchluessel')
+await page.locator('input[type="password"]').first().fill('AIzaTestSchluessel')
 await page.getByRole('button', { name: 'Speichern & prüfen' }).click()
 await page.waitForTimeout(1200)
 await page.screenshot({ path: `${OUT}/einstellungen-google.png`, fullPage: true })
@@ -238,6 +238,7 @@ if (lastGoogleBody) {
 
 // --- Bild mitschicken: landet es als inlineData im Google-Format? ---
 // Ein 1x1-PNG genügt – geprüft wird die Übersetzung, nicht der Bildinhalt.
+// Ankommen muss ein JPEG: Beim Neuspeichern fällt der Aufnahmeort weg.
 const PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
   'base64',
@@ -256,9 +257,29 @@ await page.waitForTimeout(1500)
 const imagePart = lastGoogleBody?.contents?.at(-1)?.parts?.find((p) => p.inlineData)
 if (!imagePart) {
   problems.push('[bild] Das Foto wurde nicht als inlineData übertragen')
-} else if (imagePart.inlineData.mimeType !== 'image/png' || !imagePart.inlineData.data) {
+} else if (imagePart.inlineData.mimeType !== 'image/jpeg' || !imagePart.inlineData.data) {
   problems.push('[bild] inlineData ist unvollständig (mimeType oder Daten fehlen)')
 }
+
+// --- Alte Unterhaltungen bleiben erreichbar und lassen sich löschen ---
+const title = 'Was macht ein Bremsbelag?'
+const entry = page.getByRole('button', { name: `„${title}“ löschen` })
+await page.getByRole('button', { name: 'Neue Unterhaltung' }).click()
+await page.getByRole('button', { name: 'Alle Unterhaltungen' }).click()
+await entry.waitFor()
+await page.waitForTimeout(400)
+await page.screenshot({ path: `${OUT}/unterhaltungen.png` })
+await entry.click()
+if (await entry.count()) problems.push('[verlauf] Die Unterhaltung lässt sich nicht löschen')
+await page.getByRole('button', { name: 'Rückgängig' }).click()
+await entry.waitFor()
+await page.getByRole('button', { name: new RegExp(`^${title.replace('?', '\\?')}`) }).click()
+if (!(await text()).includes('Verschleißteil')) problems.push('[verlauf] Die alte Unterhaltung öffnet sich nicht')
+await page.getByRole('button', { name: 'Unterhaltung löschen', exact: true }).click()
+await page.getByRole('button', { name: 'Rückgängig' }).waitFor()
+await page.screenshot({ path: `${OUT}/unterhaltung-geloescht.png` })
+await page.getByRole('button', { name: 'Rückgängig' }).click()
+if (!(await text()).includes('Verschleißteil')) problems.push('[verlauf] Rückgängig holt die Unterhaltung nicht zurück')
 
 // --- Strukturierte Antwort: der Weg für Fahrzeugschein, Beleg, Teilefinder, Steckbrief ---
 // Zusätzlich wird ein abgeschaltetes Modell simuliert: Die App muss still auf ein
@@ -313,7 +334,7 @@ if (seen.anthropic) problems.push('[trennung] Anthropic wurde angefragt, obwohl 
 await goto('#/settings')
 await page.getByRole('button', { name: 'Anthropic · stärker' }).click()
 await page.waitForTimeout(400)
-await page.locator('input[type="password"]').fill('sk-ant-testschluessel')
+await page.locator('input[type="password"]').first().fill('sk-ant-testschluessel')
 await page.getByRole('button', { name: 'Speichern & prüfen' }).click()
 await page.waitForTimeout(1500)
 

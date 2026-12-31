@@ -7,6 +7,7 @@
  * Hintergrund-Task stirbt er in dieser Umgebung).
  *
  * Aufruf: node scripts/shot-3d.mjs
+ * Nur eine Bauform: ONLY=pkw | transporter | motorrad
  */
 import { chromium, devices } from 'playwright'
 import { mkdirSync } from 'node:fs'
@@ -63,7 +64,7 @@ try {
     await page.waitForTimeout(700)
   }
 
-  for (const c of CASES) {
+  for (const c of CASES.filter((c) => !process.env.ONLY || c.slug === process.env.ONLY)) {
     if (c.neu) {
       await goto('#/vehicle/new')
       await page.getByRole('button', { name: c.neu.kindLabel, exact: true }).click()

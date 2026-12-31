@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import {
   AlertCircle,
   ArrowUp,
+  History,
   ImagePlus,
   KeyRound,
   MessageSquarePlus,
@@ -12,7 +13,8 @@ import {
   X,
 } from 'lucide-react'
 import { PageHeader, Page } from '../../app/AppShell'
-import { Button, Card, cn } from '../../components/ui'
+import { Button, Card, Sheet, cn } from '../../components/ui'
+import { UndoBar } from '../../components/UndoBar'
 import { InfinityMark } from '../../components/Brand'
 import { Markdown } from '../../components/Markdown'
 import { VoiceButton, VoiceStatus, useVoiceInput } from '../../components/VoiceInput'
@@ -21,12 +23,19 @@ import { SUGGESTED_QUESTIONS, transcriptionContext } from '../../lib/ai/prompts'
 import { hasApiKey } from '../../lib/ai/client'
 import { appendTranscript } from '../../lib/voice/transcript'
 import { fileToDataUrl } from '../../lib/fileStore'
+import { formatDate } from '../../lib/format'
+import type { ChatThread } from '../../types'
 import { useAppStore } from '../../store/useAppStore'
 
 export default function AssistantScreen() {
   const { messages, send, stop, busy, vehicle } = useChat()
-  const { newThread, activeThreadId, removeThread } = useAppStore()
-  const [input, setInput] = useState('')
+  const { newThread, activeThreadId, removeThread, restoreThread, setActiveThread, threads } = useAppStore()
+  const [listOpen, setListOpen] = useState(false)
+  const [deleted, setDeleted] = useState<{ thread: ChatThread; index: number; active: boolean } | null>(null)
+  const saved = threads.filter((t) => t.messages.length > 0)
+  // Aus dem Mechaniker kommt die Frage schon fertig mit; abgeschickt wird sie erst vom Nutzer
+  const asked = useLocation().state as { question?: string } | null
+  const [input, setInput] = useState(asked?.question ?? '')
   const [image, setImage] = useState<string | undefined>()
   const [sending, setSending] = useState(false)
   const endRef = useRef<HTMLDivElement>(null)
@@ -68,6 +77,36 @@ export default function AssistantScreen() {
     setSending(false)
   }
 
+  const openThread = (id: string) => {
+    if (id !== activeThreadId) stop()
+    setActiveThread(id)
+    setListOpen(false)
+  }
+
+  const deleteThread = (id: string) => {
+    const index = threads.findIndex((t) => t.id === id)
+    if (index < 0) return
+    const active = id === activeThreadId
+    if (active) stop()
+    setDeleted({ thread: threads[index], index, active })
+    removeThread(id)
+  }
+
+  const undoDelete = () => {
+    if (deleted) restoreThread(deleted.thread, deleted.index, deleted.active)
+    setDeleted(null)
+  }
+
+  const startNew = () => {
+    // Leere Unterhaltungen nicht stapeln: Steht schon eine bereit, wird sie benutzt
+    const empty = threads.find((t) => t.messages.length === 0)
+    if (empty) openThread(empty.id)
+    else {
+      stop()
+      newThread()
+    }
+  }
+
   const pickImage = async (file?: File) => {
     if (!file) return
     setImage(await fileToDataUrl(file, 1400))
@@ -81,12 +120,22 @@ export default function AssistantScreen() {
         subtitle={vehicle ? `${vehicle.make} ${vehicle.model}` : undefined}
         right={
           <div className="flex items-center gap-1">
+            {saved.length > 0 && (
+              <button
+                type="button"
+                aria-label="Alle Unterhaltungen"
+                onClick={() => setListOpen(true)}
+                className="grid h-11 w-11 place-items-center rounded-full text-ink-muted active:bg-white/6"
+              >
+                <History size={19} />
+              </button>
+            )}
             {messages.length > 0 && activeThreadId && (
               <button
                 type="button"
                 aria-label="Unterhaltung löschen"
-                onClick={() => removeThread(activeThreadId)}
-                className="grid h-9 w-9 place-items-center rounded-full text-ink-muted active:bg-white/6"
+                onClick={() => deleteThread(activeThreadId)}
+                className="grid h-11 w-11 place-items-center rounded-full text-ink-muted active:bg-white/6"
               >
                 <Trash2 size={18} />
               </button>
@@ -94,8 +143,8 @@ export default function AssistantScreen() {
             <button
               type="button"
               aria-label="Neue Unterhaltung"
-              onClick={() => newThread()}
-              className="grid h-9 w-9 place-items-center rounded-full text-ink-muted active:bg-white/6"
+              onClick={() => startNew()}
+              className="grid h-11 w-11 place-items-center rounded-full text-ink-muted active:bg-white/6"
             >
               <MessageSquarePlus size={19} />
             </button>
@@ -205,7 +254,7 @@ export default function AssistantScreen() {
 
       {/* Eingabeleiste über der Bottom-Nav */}
       <div className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-[520px] px-4 pb-[86px]">
-        <div className="glass-strong rounded-[20px] p-2">
+        <div className="rounded-[20px] border border-white/14 bg-surface-2 p-2 shadow-[0_12px_32px_-8px_rgba(0,0,0,.9)]">
           <VoiceStatus voice={voice} />
           {image && (
             <div className="relative mb-2 inline-block">
@@ -290,6 +339,42 @@ export default function AssistantScreen() {
           </div>
         </div>
       </div>
+
+      <Sheet open={listOpen} onClose={() => setListOpen(false)} title="Unterhaltungen">
+        {deleted && (
+          <p role="status" className="mb-3 flex items-center justify-between gap-2 text-[13px] text-ink-muted">
+            <span className="min-w-0 truncate">„{deleted.thread.title}“ gelöscht</span>
+            <button type="button" onClick={() => undoDelete()} className="h-11 shrink-0 px-2 font-semibold text-brand-teal">
+              Rückgängig
+            </button>
+          </p>
+        )}
+        {saved.length === 0 && <p className="text-[13px] text-ink-muted">Keine Unterhaltung mehr gespeichert.</p>}
+        <ul className="space-y-2">
+          {saved.map((t) => (
+            <li key={t.id} className="glass flex items-center rounded-[15px]">
+              <button type="button" onClick={() => openThread(t.id)} className="min-h-14 min-w-0 flex-1 px-4 py-2 text-left">
+                <span className="block truncate text-[14px] font-medium">{t.title}</span>
+                <span className="block text-[12px] text-ink-muted">
+                  {formatDate(t.updatedAt)}
+                  {t.id === activeThreadId && ' · gerade offen'}
+                </span>
+              </button>
+              <button
+                type="button"
+                aria-label={`„${t.title}“ löschen`}
+                onClick={() => deleteThread(t.id)}
+                className="grid h-14 w-12 shrink-0 place-items-center text-ink-muted"
+              >
+                <Trash2 size={17} />
+              </button>
+            </li>
+          ))}
+        </ul>
+      </Sheet>
+      {deleted && !listOpen && (
+        <UndoBar raised text="Unterhaltung gelöscht" onUndo={() => undoDelete()} onDismiss={() => setDeleted(null)} />
+      )}
     </Page>
   )
 }

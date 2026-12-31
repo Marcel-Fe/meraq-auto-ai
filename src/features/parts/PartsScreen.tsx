@@ -24,6 +24,7 @@ import { useActiveVehicle } from '../../store/useAppStore'
 import { askAi, describeAiError, hasApiKey } from '../../lib/ai/client'
 import { SYSTEM_PART_LOOKUP, vehicleContext } from '../../lib/ai/prompts'
 import type { Part } from '../../types'
+import { PartRequest } from './PartRequest'
 
 export default function PartsScreen() {
   const vehicle = useActiveVehicle()
@@ -239,6 +240,8 @@ export default function PartsScreen() {
                 </Link>
               )
             })()}
+
+            <PartRequest key={selected.id} vehicle={vehicle} partName={selected.name} />
 
             {/* Teilenummern werden bewusst nicht geraten – sie gelten immer nur für eine
                 bestimmte Baureihe und Motorvariante. */}

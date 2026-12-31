@@ -190,7 +190,7 @@ try {
 
   // --- Schlüssel hinterlegen ---
   await goto('#/settings')
-  await page.locator('input[type="password"]').fill('AIzaTestSchluessel')
+  await page.locator('input[type="password"]').first().fill('AIzaTestSchluessel')
   await page.getByRole('button', { name: 'Speichern & prüfen' }).click()
   await page.waitForTimeout(1200)
 

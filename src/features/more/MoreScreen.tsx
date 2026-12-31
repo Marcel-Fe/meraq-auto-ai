@@ -68,7 +68,7 @@ ${SERVICES_TEXT}
 Die App liegt bei GitHub Pages. Beim Laden sieht GitHub Deine IP-Adresse.
 
 **Löschen**
-Einzelnes löschst Du direkt beim Eintrag, alles zusammen in den Einstellungen unter „Alles zurücksetzen“. Was ein Dienst schon beantwortet hat, liegt bei ihm und nicht bei MERAQ.
+Einzelnes löschst Du direkt beim Eintrag, alles zusammen in den Einstellungen unter „Alles zurücksetzen“. Gespeicherte Sicherungsdateien löschst Du selbst. Was ein Dienst schon beantwortet hat, liegt bei ihm und nicht bei MERAQ.
 
 **Verantwortlich und Kontakt**
 Name, Anschrift und E-Mail stehen im Impressum auf meraq.app.`,
@@ -82,7 +82,10 @@ Einstellungen öffnen, Anbieter wählen, Schlüssel eintragen, auf „Speichern 
 Beim ersten Start ist ein Beispielfahrzeug hinterlegt, damit Du alles ausprobieren kannst. Unter „Mein Fahrzeug" legst Du Dein eigenes an und kannst das Beispiel löschen.
 
 **Wo liegen meine Daten?**
-Gespeichert sind sie nur in diesem Browser. Es gibt keinen MERAQ-Server und kein Konto. ${SERVICES_TEXT} Löschst Du die Browserdaten oder die App vom Homescreen samt Daten, ist alles weg. Der Export in den Einstellungen sichert die Angaben, aber keine Fotos und Dokumente.
+Gespeichert sind sie nur in diesem Browser. Es gibt keinen MERAQ-Server und kein Konto. ${SERVICES_TEXT} Löschst Du die Browserdaten oder die App vom Homescreen samt Daten, ist alles weg. Unter „Mehr“ → „Sichern und umziehen“ speicherst Du alles samt Fotos in eine Datei.
+
+**Wie nehme ich alles aufs neue Handy mit?**
+Auf dem alten Handy die Sicherung speichern oder teilen, auf dem neuen die App öffnen, denselben Punkt antippen und die Datei auswählen.
 
 **Wie bekomme ich die App auf den Homescreen?**
 iPhone: Teilen-Symbol → „Zum Home-Bildschirm". Android: Menü → „App installieren".`,
@@ -161,6 +164,12 @@ export default function MoreScreen() {
               subtitle="Fotos, Daten und Historie als PDF für Käufer"
               to="/sale"
             />
+            <Row
+              icon={<Symbol3D name="schild" size={32} />}
+              title="Sichern und umziehen"
+              subtitle="Alles samt Fotos sichern oder aufs neue Handy holen"
+              to="/backup"
+            />
           </RowGroup>
         </section>
 
@@ -209,6 +218,7 @@ export default function MoreScreen() {
         <section>
           <SectionTitle title="Alle Bereiche" />
           <RowGroup>
+            <Row icon={<Symbol3D name="werkzeug" size={32} />} title="Kleiner Mechaniker" to="/mechanic" />
             <Row icon={<Symbol3D name="diagnose" size={32} />} title="Diagnose" to="/diagnosis" />
             <Row icon={<Symbol3D name="wartung" size={32} />} title="Wartungsplan" to="/maintenance" />
             <Row icon={<Symbol3D name="handbuch" size={32} />} title="Handbuch" to="/manual" />

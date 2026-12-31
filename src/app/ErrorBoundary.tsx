@@ -22,6 +22,11 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: 
     window.location.reload()
   }
 
+  open = (hash: string) => {
+    window.location.hash = hash
+    window.location.reload()
+  }
+
   render() {
     if (!this.state.failed) return this.props.children
     return (
@@ -30,6 +35,9 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: 
         <p className="text-[14.5px] leading-relaxed text-ink-muted">Deine Fahrzeuge und Belege sind noch da.</p>
         <Button full size="lg" onClick={() => this.restart()}>
           Neu starten
+        </Button>
+        <Button full variant="outline" onClick={() => this.open('#/backup')}>
+          Sicherung speichern oder einspielen
         </Button>
       </div>
     )

@@ -112,6 +112,18 @@ Diese Unterscheidung ist ein Produktversprechen und muss in jeder Weiterentwickl
 - **Teilepreise** — Erfahrungswerte aus dem deutschen Teilehandel, kein Live-Feed
 - **Reparaturkosten** — Ersatzteilspanne + (Arbeitswert × Stundensatz), Stundensatz einstellbar
 
+**Hilft ohne KI und ohne Netz**
+- **Kleiner Mechaniker** (`data/symptoms.ts`) — vom Bemerkten zum leuchtenden Bauteil, nur Ursachen, die das Fahrzeug haben kann
+- **Tank-Berater** (`lib/fuelAdvice.ts`) — Preise trägt der Nutzer ein oder holt sie mit eigenem Schlüssel von Tankerkönig; gerechnet wird mit Umweg und 15 km Reserve
+- **Händler-Anfrage** (`lib/partRequest.ts`) — fertiger Text mit Schlüsselnummer; verschickt wird er vom Nutzer.
+  Die App verkauft keine Teile und nennt keine Händler
+- **Sichern und umziehen** (`lib/backup.ts`) — alles in einer Datei, weil es kein Konto gibt
+
+**Beleg-Scan und Fahrtplanung**
+- **Beleg-Scan** (`lib/receiptScan.ts`) — die KI liest ab, der Code entscheidet, wohin es gehört. Gespeichert wird nach „Stimmt“
+- **Fahrtplan** (`lib/tripPlan.ts`, `lib/nearby.ts`) — Pausen und Tankstopp sind gerechnet, Restaurants kommen aus
+  OpenStreetMap, ohne Bewertungen. Ohne bekannte Reichweite wird kein Tankstopp geraten
+
 **Bewusst anders gelöst als im Masterprompt**
 - **OBD-Diagnose** — ein Browser kann keinen Bluetooth-OBD-Dongle auslesen.
   Stattdessen: Fehlercode eintragen, App erklärt ihn (Datenbank + KI) und schätzt die Kosten.

@@ -21,6 +21,11 @@ const PURE = [
   ['Historie und Verkaufsmappe', ['--experimental-strip-types', '--import', './scripts/ts-resolve.mjs', 'scripts/test-history.mjs']],
   ['Tankbuch, Woche, Reisen, Quiz', ['--experimental-strip-types', '--import', './scripts/ts-resolve.mjs', 'scripts/test-week.mjs']],
   ['Alltag, Mitteilungen, freie Dienste', ['--experimental-strip-types', '--import', './scripts/ts-resolve.mjs', 'scripts/test-live.mjs']],
+  ['Mechaniker', ['--experimental-strip-types', '--import', './scripts/ts-resolve.mjs', 'scripts/test-mechanic.mjs']],
+  ['Haendler-Anfrage', ['--experimental-strip-types', '--import', './scripts/ts-resolve.mjs', 'scripts/test-part-request.mjs']],
+  ['Beleg-Scan', ['--experimental-strip-types', '--import', './scripts/ts-resolve.mjs', 'scripts/test-receipt.mjs']],
+  ['Fahrt und Spritpreise', ['--experimental-strip-types', '--import', './scripts/ts-resolve.mjs', 'scripts/test-trip.mjs']],
+  ['Sicherung', ['--experimental-strip-types', '--import', './scripts/ts-resolve.mjs', 'scripts/test-backup.mjs']],
   ['Spracheingabe', ['--experimental-strip-types', '--import', './scripts/ts-resolve.mjs', 'scripts/test-voice.mjs']],
   ['Kostenrahmen', ['--experimental-strip-types', '--import', './scripts/ts-resolve.mjs', 'scripts/test-part-cost.mjs']],
   ['Anleitungs-Vergleich', ['--experimental-strip-types', '--import', './scripts/ts-resolve.mjs', 'scripts/test-guide-cost.mjs']],
@@ -39,6 +44,11 @@ const UI = [
   ['Rechnung erklaeren', 'scripts/test-invoice-scan.mjs'],
   ['Historie (Oberflaeche)', 'scripts/test-history-ui.mjs'],
   ['Tankbuch bis Quiz (Oberflaeche)', 'scripts/test-week-ui.mjs'],
+  ['Mechaniker (Oberflaeche)', 'scripts/test-mechanic-ui.mjs'],
+  ['Haendler-Anfrage (Oberflaeche)', 'scripts/test-part-request-ui.mjs'],
+  ['Sicherung (Oberflaeche)', 'scripts/test-backup-ui.mjs'],
+  ['Beleg-Scan (Oberflaeche)', 'scripts/test-receipt-ui.mjs'],
+  ['Fahrt und Spritpreise (Oberflaeche)', 'scripts/test-trip-ui.mjs'],
   ['Spracheingabe (Oberflaeche)', 'scripts/test-voice-input.mjs'],
 ]
 

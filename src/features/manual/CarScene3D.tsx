@@ -31,6 +31,8 @@ interface Props {
   kind: VehicleKind
   hotspots: ManualHotspot[]
   selectedId?: string
+  /** Beschriftung der Punkte, sonst werden sie durchgezählt */
+  marks?: Record<string, string>
   onSelect: (hotspot: ManualHotspot) => void
 }
 
@@ -304,7 +306,7 @@ const VIEWS: Record<Build, Record<SceneZone, { pos: [number, number, number]; ta
 /** Wie durchsichtig die Karosserie sein muss, damit der Bereich sichtbar wird */
 const BODY_OPACITY: Record<SceneZone, number> = { engine: 0.34, interior: 0.22, chassis: 0.16 }
 
-export default function CarScene3D({ zone, kind, hotspots, selectedId, onSelect }: Props) {
+export default function CarScene3D({ zone, kind, hotspots, selectedId, marks, onSelect }: Props) {
   const mountRef = useRef<HTMLDivElement>(null)
   const markerRef = useRef<HTMLDivElement>(null)
   // Über Refs, damit die Animationsschleife nicht bei jeder Auswahl neu startet
@@ -515,7 +517,35 @@ export default function CarScene3D({ zone, kind, hotspots, selectedId, onSelect 
     // nicht am Bildrand suchen müssen. Sanft, damit die Ansicht nicht springt.
     const focus = new THREE.Vector3()
     let focusing = false
+    // Greift der Nutzer selbst zu, gehört die Kamera ihm
+    controls.addEventListener('start', () => (focusing = false))
     let focusedId: string | undefined
+
+    // Das gewählte Bauteil leuchtet durch die Karosserie hindurch
+    const glowSize = build === 'bike' ? 0.42 : 0.85
+    const glowCanvas = document.createElement('canvas')
+    glowCanvas.width = glowCanvas.height = 128
+    const paint = glowCanvas.getContext('2d')
+    if (paint) {
+      const soft = paint.createRadialGradient(64, 64, 0, 64, 64, 64)
+      soft.addColorStop(0, 'rgba(190,255,245,1)')
+      soft.addColorStop(0.3, 'rgba(45,212,191,.75)')
+      soft.addColorStop(1, 'rgba(45,212,191,0)')
+      paint.fillStyle = soft
+      paint.fillRect(0, 0, 128, 128)
+    }
+    const glowTexture = new THREE.CanvasTexture(glowCanvas)
+    const halo = new THREE.Sprite(
+      keepMat(new THREE.SpriteMaterial({ map: glowTexture, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending })),
+    )
+    halo.renderOrder = 5
+    const glow = new THREE.Group()
+    glow.add(halo)
+    const glowLight = new THREE.PointLight(0x2dd4bf, 2.5, 1.6)
+    glow.add(glowLight)
+    glow.visible = false
+    scene.add(glow)
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
     let frame = 0
     const animate = () => {
@@ -529,11 +559,20 @@ export default function CarScene3D({ zone, kind, hotspots, selectedId, onSelect 
         if (at) {
           focus.set(...at)
           focusing = true
+          glow.position.set(...at)
         } else focusing = false
+        glow.visible = !!at
+      }
+      if (glow.visible) {
+        const beat = calm ? 1 : 1 + Math.sin(performance.now() / 260) * 0.18
+        halo.scale.setScalar(glowSize * beat)
       }
       if (focusing) {
         controls.target.lerp(focus, 0.07)
-        if (controls.target.distanceTo(focus) < 0.02) focusing = false
+        const away = camera.position.distanceTo(controls.target)
+        const near = controls.minDistance * 1.65
+        if (away > near) camera.position.lerp(controls.target, 0.06 * (1 - near / away))
+        if (controls.target.distanceTo(focus) < 0.02 && away - near < 0.1) focusing = false
       }
 
       controls.update()
@@ -556,6 +595,7 @@ export default function CarScene3D({ zone, kind, hotspots, selectedId, onSelect 
       window.removeEventListener('resize', onResize)
       controls.dispose()
       renderer.dispose()
+      glowTexture.dispose()
       for (const g of geometries) g.dispose()
       for (const m of materials) m.dispose()
       grid.geometry.dispose()
@@ -586,7 +626,7 @@ export default function CarScene3D({ zone, kind, hotspots, selectedId, onSelect 
                     : 'grid h-6 w-6 place-items-center rounded-full border border-white/60 bg-brand-blue/90 text-[11px] font-bold text-white shadow-md'
                 }
               >
-                {i + 1}
+                {marks?.[h.id] ?? i + 1}
               </span>
             </button>
           ))}

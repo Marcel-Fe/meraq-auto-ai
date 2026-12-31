@@ -70,6 +70,29 @@ try {
   await goto('#/vehicle')
   check('Kilometerstand ist mitgewandert', (await text()).includes('69.100 km'))
 
+  console.log('Tank-Berater')
+  await goto('#/fuel')
+  await page.getByRole('link', { name: /Wo tanken/ }).click()
+  await page.waitForTimeout(400)
+  check('Verbrauch ist vorbelegt', (await page.getByLabel('l/100 km').inputValue()) === '6,1')
+  await page.getByLabel('Reicht noch (km)').fill('50')
+  await page.getByLabel('Menge (l)').fill('40')
+  const station = (id) => page.locator(`[data-station="${id}"]`)
+  for (const [id, name, price, km] of [['1', 'An der Autobahn', '1,949', '5'], ['2', 'Im Dorf', '1,749', '8']]) {
+    await station(id).getByLabel(`Name ${id}`).fill(name)
+    await station(id).getByLabel(/Preis/).fill(price)
+    await station(id).getByLabel('Entfernung (km)').fill(km)
+  }
+  await station('2').getByRole('button', { name: 'Extra hinfahren' }).click()
+  const verdict = page.locator('[data-verdict]')
+  check('Rät zur günstigeren samt Umweg', /Im Dorf[\s\S]*Du sparst 6,29/.test(await verdict.innerText()))
+  await shot('tank-berater')
+  await station('2').getByRole('button', { name: 'Liegt am Weg' }).click()
+  await station('2').getByLabel('Entfernung (km)').fill('45')
+  check('Warnt vor leerem Tank', /An der Autobahn[\s\S]*Die einzige, die Du sicher erreichst[\s\S]*nicht sicher zu erreichen/.test(await verdict.innerText()))
+  await page.getByLabel('Reicht noch (km)').fill('3')
+  check('Sagt, wenn keine erreichbar ist', (await text()).includes('Das schaffst Du nicht sicher'))
+
   console.log('Woche')
   await goto('#/week')
   t = await text()
@@ -90,12 +113,14 @@ try {
     return r.fulfill({ json: body, headers: { 'access-control-allow-origin': '*' } })
   }
   await page.route('https://photon.komoot.io/**', (r) => {
+    if (r.request().url().includes('/reverse')) return reply({ features: [{ properties: { city: 'Bozen', countrycode: 'IT' } }] })(r)
     const q = new URL(r.request().url()).searchParams.get('q')
-    const [name, lon, lat, country] = /Riva/.test(q) ? ['Riva del Garda', 10.84, 45.885, 'Italien'] : ['München', 11.575, 48.137, 'Deutschland']
+    const [name, lon, lat, country] = /Riva/.test(q) ? ['Riva del Garda', 10.84, 45.885, 'Italien'] : /Dachau/.test(q) ? ['Dachau', 11.43, 48.26, 'Deutschland'] : ['München', 11.575, 48.137, 'Deutschland']
     return reply({ features: [{ properties: { name, country }, geometry: { coordinates: [lon, lat] } }] })(r)
   })
   await page.route('https://routing.openstreetmap.de/**', reply({ code: 'Ok', routes: [{ distance: 390000, duration: 18600, geometry: { coordinates: [[11.575, 48.137], [11.4, 47.27], [11.35, 46.5], [10.84, 45.885]] } }] }))
   await page.route('https://api.brightsky.dev/**', reply({ weather: { temperature: 14.2, icon: 'partly-cloudy-day' } }))
+  await page.route('**/api/interpreter', reply({ elements: [{ type: 'node', id: 1, lat: 47, lon: 11.4, tags: { amenity: 'restaurant', name: 'Testwirt' } }] }))
   await page.route('https://tile.openstreetmap.org/**', (r) => r.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><rect width="256" height="256" fill="#e8ecd8"/></svg>' }))
 
   await button('Reise planen').click()
@@ -151,7 +176,7 @@ try {
   await goto('#/')
   await button(/Wetter, Arbeitsweg und Tank/).click()
   await page.getByLabel('Zuhause').fill('München')
-  await page.getByLabel('Arbeit', { exact: false }).fill('Riva')
+  await page.getByLabel('Arbeit', { exact: false }).fill('Dachau')
   await page.getByLabel('Tankgröße (Liter)').fill('55')
   await shot('alltag')
   await button('Übernehmen').click()
@@ -160,6 +185,16 @@ try {
   t = await text()
   // Das Beispielauto hat Überfälliges, das geht der Tankkachel vor
   check('Arbeitsweg und Wetter stehen da, mit Quelle', t.includes('390 km') && t.includes('14 °C') && t.includes('Deutscher Wetterdienst'))
+  // Eine Fahrt zur Arbeit trägt beide Orte in sich und muss beim Löschen mit verschwinden
+  const plans = () => page.evaluate(() => JSON.stringify(JSON.parse(localStorage.getItem('meraq-auto-ai')).state.travelPlans))
+  const tripBefore = await plans()
+  await button('Zur Arbeit').click()
+  await page.waitForURL(/#\/route/)
+  check('Arbeitsweg wird als Fahrt geplant', /Dachau/.test(await plans()))
+  await button('Rückgängig').click()
+  await page.waitForTimeout(300)
+  check('Rückgängig bringt die alte Reise zurück', (await plans()).includes('Riva del Garda') && !(await plans()).includes('Dachau') && tripBefore.includes('Riva'))
+  await goto('#/')
   await button('Alltag anpassen').click()
   await page.getByLabel('Zuhause').fill('')
   await page.getByLabel('Arbeit', { exact: false }).fill('')
@@ -178,7 +213,7 @@ try {
   console.log('Quiz')
   await goto('#/quiz')
   for (let i = 0; i < 5; i++) {
-    await page.locator('button.min-h-14').first().click()
+    await page.locator('[data-answer="0"]').click()
     if (i === 0) await shot('quiz')
     await button(i < 4 ? 'Nächste Frage' : 'Ergebnis ansehen').click()
   }
@@ -187,7 +222,7 @@ try {
   await page.waitForTimeout(400)
   check('Runde lässt sich nicht wiederholen', (await text()).includes('Morgen warten neue Fragen'))
 
-  for (const hash of ['#/', '#/fuel', '#/week', '#/travel', '#/route', '#/discover', '#/notifications', '#/ecosystem', '#/quiz']) {
+  for (const hash of ['#/', '#/fuel', '#/refuel', '#/week', '#/travel', '#/route', '#/discover', '#/notifications', '#/ecosystem', '#/quiz']) {
     await goto(hash)
     const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
     check(`${hash} scrollt nicht seitlich`, wide <= 1)
@@ -202,7 +237,7 @@ try {
     localStorage.setItem('meraq-auto-ai', JSON.stringify(saved))
   })
   await page.reload({ waitUntil: 'networkidle' })
-  for (const hash of ['#/history', '#/sale', '#/fuel', '#/week', '#/travel', '#/quiz']) {
+  for (const hash of ['#/history', '#/sale', '#/fuel', '#/refuel', '#/week', '#/travel', '#/quiz']) {
     await goto(hash)
     check(`${hash} öffnet mit alten Daten`, (await text()).length > 60)
   }

@@ -9,6 +9,7 @@ import { Button, Row, RowGroup, SectionTitle, cn } from '../../components/ui'
 import { TRIP_IDEAS } from '../../data/travel'
 import { PHOTOS } from '../../data/photos'
 import { searchUrl } from '../../lib/travel'
+import { rememberTrip } from '../../lib/tripUndo'
 import { useActiveVehicle, useAppStore, useTravelPlan } from '../../store/useAppStore'
 
 const TILES = [
@@ -133,7 +134,8 @@ export default function DiscoverScreen() {
                         if (!vehicle) return navigate('/vehicle/new')
                         const { from, to, route, km } = plan
                         updateTravelPlan(vehicle.id, { from: t.from, to: t.to, route: undefined, km: undefined })
-                        navigate('/travel', { state: { planned: t.name, before: { from, to, route, km } } })
+                        rememberTrip(vehicle.id, t.name, { from, to, route, km })
+                        navigate('/travel')
                       }}
                     >
                       Als Reise einplanen

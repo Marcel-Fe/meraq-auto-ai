@@ -39,7 +39,7 @@ export function homeTiles(
       value: `≈ ${tank.percent} %`,
       hint: low ? (electric ? 'Bald laden' : 'Bald tanken') : `etwa ${formatKm(tank.kmLeft)}`,
       alert: low,
-      to: '/fuel',
+      to: low ? '/refuel' : '/fuel',
     })
   }
   const all: HomeTile[] = [...daily, ...todayTiles(vehicle, maintenance, fuel)]

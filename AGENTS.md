@@ -65,7 +65,7 @@ Route in [src/app/App.tsx](src/app/App.tsx) ergänzen, in `scripts/smoke-test.mj
   Änderungen an `calculateTax()` immer mit `npm run test:calc` belegen.
 - Keine echten Firmennamen, Bewertungen oder Öffnungszeiten erfinden.
 - Bei sicherheitsrelevanten Themen (Bremsen, Lenkung, Airbag, Reifen) immer zur Werkstatt raten —
-  das gilt im UI-Text und in den KI-Prompts.
+  das gilt im UI-Text und in den KI-Prompts. Neue Probleme in `data/symptoms.ts` bekommen dafür `safety: true`.
 
 ### Store
 - Listen-Selektoren, die filtern oder sortieren, **müssen** `useShallow` verwenden.
@@ -73,14 +73,19 @@ Route in [src/app/App.tsx](src/app/App.tsx) ergänzen, in `scripts/smoke-test.mj
   (Fehler #185, führt zu einer komplett weißen Seite).
 - Schreibende Aktionen gehören in den Store, nicht in die Komponente.
 - Der Store steht auf **Version 11**. Neue Felder brauchen eine Migration mit Vorgabewert.
+- Neues Feld in `types.ts`? Der Bau verlangt es auch in [src/lib/backup.ts](src/lib/backup.ts), sonst ginge es beim Umzug verloren.
+  Neue Bestände (Listen im Store) dort ebenfalls eintragen, das meldet der Bau nicht.
 - Jeder Lösch-Knopf bekommt „Rückgängig" (`components/UndoBar.tsx`) samt Verweisen auf das Gelöschte.
 
 ### Private Angaben
 - Kennzeichen, Fahrgestellnummer, Kosten, Werkstatt und Kontakt sind in der Verkaufsmappe **aus**,
   bis der Nutzer sie freigibt. Neue Felder in `buildSaleContent()` ebenso.
-- `vehicleContext()` enthält absichtlich keine Fahrgestellnummer. Nur die Teilesuche sendet sie und sagt es.
+- `vehicleContext()` enthält absichtlich keine Fahrgestellnummer. Nur die Teilesuche sendet sie und sagt es;
+  in der Händler-Anfrage steht sie erst nach einem Haken.
 - Wetter, Strecke und Ortssuche laufen nur über [src/lib/live.ts](src/lib/live.ts): Antworten prüfen, Koordinaten
   gerundet senden, Quelle mit `DataSources` nennen.
+- Spritpreise nur auf Tippen abfragen ([src/lib/fuelPrices.ts](src/lib/fuelPrices.ts)) und nie einen Schlüssel in Code, Tests oder Doku schreiben.
+- Alte Reisepläne nie über `navigate(state)` weitergeben, sondern über [src/lib/tripUndo.ts](src/lib/tripUndo.ts): Der Verlauf überlebt das Löschen der Orte.
 - Nichts von fremden Servern nachladen, was die App selbst mitbringen kann (Schriften, Symbole).
 
 ### KI
@@ -129,8 +134,13 @@ npm run test:value      # Preisuntergrenze, Zu-/Abschläge und Verkaufs-Check, r
 npm run test:voice      # Aufnahme → WAV und Bereinigung des erkannten Textes, reine Logik
 npm run test:part       # Kostenrahmen und Bauteil-Zuordnung der Suche, reine Logik
 npm run test:history    # Historie, Heute, Verkaufsmappe, PDF, was die KI bekommt, reine Logik
-npm run test:week       # Tankbuch, Wochenbericht, Reisekosten, Quiz, reine Logik
+npm run test:week       # Tankbuch, Tank-Berater, Wochenbericht, Reisekosten, Quiz, reine Logik
 npm run test:live       # Antworten von Wetter, Strecke und Ortssuche prüfen, reine Logik
+npm run test:backup     # Sicherungsdatei: vollständig, ohne Schlüssel, verträgt Kaputtes, reine Logik
+npm run test:partrequest # Händler-Anfrage: vollständig und ohne private Angaben, reine Logik
+npm run test:receipt    # Beleg-Scan: richtig einsortiert, Unsinn fällt durch, reine Logik
+npm run test:trip       # Stopps, Hinweise, Umgebung und Spritpreise, reine Logik
+npm run test:mechanic   # Mechaniker nennt nur, was das Fahrzeug hat, reine Logik
 npm run test:guide      # selbst machen oder machen lassen, reine Logik
 npm run test:invoice    # Preis-Einordnung der Rechnung und Bereinigung, reine Logik
 npm run test:image      # Auswahl des Fahrzeugbildes, reine Logik ohne Netz
@@ -142,7 +152,12 @@ npm run test:workshops  # Werkstattsuche mit abgefangenen Karten-Antworten
 npm run test:partsearch # Bauteil-Suche samt KI-Erklärung und Sprung ins Modell
 npm run test:invoicescan # Rechnung scannen, erklären und übernehmen, KI abgefangen
 npm run test:historyui  # Eintragen bis fertiges PDF über die Oberfläche
-npm run test:weekui     # Tankbuch, Woche, Reisen, Quiz und Übernahme alter Daten
+npm run test:weekui     # Tankbuch, Tank-Berater, Woche, Reisen, Quiz und Übernahme alter Daten
+npm run test:backupui   # Umzug auf ein neues Gerät samt Fotos und Rückgängig
+npm run test:partrequestui # vom Teil zur fertigen Anfrage samt HSN/TSN
+npm run test:receiptui  # mehrere Belege scannen, ablegen und zurücknehmen, KI abgefangen
+npm run test:tripui     # vom Ziel zum fertigen Plan samt Spritpreisen, Dienste abgefangen
+npm run test:mechanicui # vom Problem zum leuchtenden Bauteil
 npm run test:voiceinput # Frage sprechen: Diktat und Aufnahme, Mikrofon und KI abgefangen
 npm run test:3d         # Screenshots der 3D-Ansicht – Formfehler bestehen jeden Zahlentest
 npm run analyze         # was im Erststart-Bundle steckt, Modul für Modul
@@ -153,7 +168,7 @@ Nach Änderungen an den Bauteilen oder ihren Suchbegriffen zusätzlich
 Foto jedes Bauteil bekäme. Es gehört bewusst nicht in `verify`: Der Dienst ist ein
 Gemeinschaftsangebot und weist zu schnelle Folgen ab.
 
-`test:historyui` und `test:weekui` laufen mit `BROWSER=msedge` oder `BROWSER=webkit` auch in Edge und
+`test:historyui`, `test:weekui`, `test:receiptui` und `test:tripui` laufen mit `BROWSER=msedge` oder `BROWSER=webkit` auch in Edge und
 der Safari-Technik. Ist der PC ausgelastet, schlagen Oberflächentests durch Wartezeiten fehl:
 erst einzeln wiederholen, dann nach einem Fehler suchen.
 

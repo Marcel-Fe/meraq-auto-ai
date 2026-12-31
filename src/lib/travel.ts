@@ -5,13 +5,20 @@ import { ENERGY_PRICES } from './costs'
 
 export const emptyTravelPlan = (): TravelPlan => ({ from: '', to: '', done: [], own: [], helpPhone: '' })
 
+/** Start „wo ich gerade bin“. Kein Ort für die Suche, die Karten-App fragt ihn selbst ab */
+export const MY_LOCATION = 'Mein Standort'
+
 /** Offizielles Adressformat von Google Maps; öffnet am Handy die App, sonst die Seite */
 export function routeUrl(from: string, to: string) {
   const params = new URLSearchParams({ api: '1', destination: to.trim(), travelmode: 'driving' })
   // Ohne Start nimmt die Karten-App den aktuellen Standort – MERAQ muss ihn nicht kennen
-  if (from.trim()) params.set('origin', from.trim())
+  if (from.trim() && from.trim() !== MY_LOCATION) params.set('origin', from.trim())
   return `https://www.google.com/maps/dir/?${params}`
 }
+
+/** Genau dieser Punkt in der Karten-App */
+export const pinUrl = (at: { lat: number; lon: number }) =>
+  `https://www.google.com/maps/dir/?${new URLSearchParams({ api: '1', destination: `${at.lat},${at.lon}`, travelmode: 'driving' })}`
 
 export const searchUrl = (query: string, near: string) =>
   `https://www.google.com/maps/search/?${new URLSearchParams({ api: '1', query: near.trim() ? `${query} ${near.trim()}` : query })}`

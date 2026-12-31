@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
-import { Check, Fuel, Plus, Trash2, Zap } from 'lucide-react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { Check, ChevronRight, Fuel, Plus, Trash2, Zap } from 'lucide-react'
 import { Page, PageHeader } from '../../app/AppShell'
 import { Button, Card, EmptyState, Field, Input, Row, RowGroup, SectionTitle, Segmented, Sheet, cn } from '../../components/ui'
+import { Symbol3D } from '../../components/Symbol'
 import { UndoBar } from '../../components/UndoBar'
 import { useActiveVehicle, useAppStore, useVehicleFuel } from '../../store/useAppStore'
 import { UNIT_NAME, averageConsumption, consumptionLegs, fuelProblem, unitsFor } from '../../lib/fuel'
@@ -54,6 +55,22 @@ export default function FuelScreen() {
         <Button full size="lg" icon={<Plus size={18} />} onClick={() => setParams({ neu: '1' }, { replace: true })}>
           {electric ? 'Laden eintragen' : 'Tanken eintragen'}
         </Button>
+        <Link to="/scan" className="glow-blue flex items-center gap-3 rounded-[18px] p-3.5 active:scale-[.99]">
+          <Symbol3D name="kamera" size={46} />
+          <span className="min-w-0 flex-1">
+            <span className="block text-[15px] font-semibold">Beleg fotografieren</span>
+            <span className="block text-[12.5px] leading-snug text-ink-muted">Menge, Betrag und Datum trägt die App ein</span>
+          </span>
+          <ChevronRight size={18} className="shrink-0 text-ink-faint" />
+        </Link>
+        <Link to="/refuel" className="glow-teal flex items-center gap-3 rounded-[18px] p-3.5 active:scale-[.99]">
+          <Symbol3D name="waage" size={46} />
+          <span className="min-w-0 flex-1">
+            <span className="block text-[15px] font-semibold">{electric ? 'Wo laden?' : 'Wo tanken?'}</span>
+            <span className="block text-[12.5px] leading-snug text-ink-muted">Lohnt sich der Umweg, und reicht es noch bis dahin?</span>
+          </span>
+          <ChevronRight size={18} className="shrink-0 text-ink-faint" />
+        </Link>
 
         {entries.length === 0 ? (
           <EmptyState

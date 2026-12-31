@@ -232,7 +232,7 @@ export default function VehicleScreen() {
               <Card className="border-danger/30">
                 <p className="mb-3 text-[13px] text-danger">
                   {vehicle.make} {vehicle.model} mit allen Dokumenten und Einträgen löschen?
-                  Unterhaltungen mit dem Assistenten bleiben, die löschst Du dort im Verlauf.
+                  Unterhaltungen mit dem Assistenten bleiben, die löschst Du dort über die Uhr oben rechts.
                 </p>
                 <div className="flex gap-2">
                   <Button

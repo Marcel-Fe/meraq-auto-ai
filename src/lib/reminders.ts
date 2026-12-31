@@ -54,6 +54,7 @@ export function collectReminders(
     const due = new Date(item.lastDoneAt)
     if (Number.isNaN(due.getTime())) continue
     due.setMonth(due.getMonth() + item.intervalMonths)
+    if (Number.isNaN(due.getTime())) continue
     list.push({
       id: `maintenance-${item.id}`,
       kind: 'maintenance',

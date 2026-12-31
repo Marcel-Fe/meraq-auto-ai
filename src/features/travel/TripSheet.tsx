@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { Route as RouteIcon } from 'lucide-react'
 import { Button, Field, Input, Sheet } from '../../components/ui'
 import { useAppStore, useTravelPlan } from '../../store/useAppStore'
-import { findPlace, findRoute, findWeather } from '../../lib/live'
+import { computeTrip } from '../../lib/computeTrip'
 import { parseMileage } from '../../lib/entryForm'
 import { formatEur, formatEurCents } from '../../lib/format'
 import { tripCost } from '../../lib/travel'
@@ -31,28 +31,11 @@ export function TripSheet({ vehicle, onClose }: { vehicle: Vehicle; onClose: () 
 
   const compute = async () => {
     setError('')
-    if (!plan.to.trim()) return setError('Trage zuerst ein Ziel ein.')
-    if (!plan.from.trim() && !home) return setError('Trage ein, wo Du losfährst.')
     setBusy(true)
-    try {
-      const from = plan.from.trim() ? await findPlace(plan.from) : (home ?? null)
-      const to = await findPlace(plan.to)
-      if (!from || !to) return setError(`„${(from ? plan.to : plan.from).trim()}“ wurde nicht gefunden. Schreib das Land dazu.`)
-      const route = await findRoute(from, to)
-      if (!route) return setError('Dorthin gibt es keine Strecke mit dem Auto.')
-      const weather = (await findWeather(to).catch(() => null)) ?? undefined
-      // Inzwischen anderes Ziel? Dann gehört diese Strecke nicht mehr dazu
-      const now = useAppStore.getState().travelPlans[vehicle.id]
-      if (now?.from !== plan.from || now?.to !== plan.to) return
-      // Zuhause in der Zwischenzeit gelöscht: Die Strecke würde es wieder speichern
-      if (!plan.from.trim() && !useAppStore.getState().everyday.home) return
-      update({ route: { ...route, weather }, km: route.km })
-      onClose()
-    } catch {
-      setError('Der Kartendienst antwortet gerade nicht. Versuch es gleich noch einmal oder trage die Kilometer selbst ein.')
-    } finally {
-      setBusy(false)
-    }
+    const problem = await computeTrip(vehicle.id)
+    setBusy(false)
+    if (problem === undefined) return onClose()
+    if (problem) setError(problem)
   }
 
   return (
@@ -84,7 +67,8 @@ export function TripSheet({ vehicle, onClose }: { vehicle: Vehicle; onClose: () 
         <p className="text-[12px] leading-relaxed text-ink-muted">
           Dafür gehen Start und Ziel an Photon (Suche) und FOSSGIS (Strecke), das Ziel auch an Bright Sky (Wetter). Das
           Wetter fragt die App bis zum Reisetag beim Öffnen von „Reisen“ neu ab, höchstens einmal je Stunde. Leerst Du
-          das Ziel, hört das auf. Die Karte lädt Bilder von OpenStreetMap. Dein Name und Dein Fahrzeug gehen nicht mit.
+          das Ziel, hört das auf. Die Karte lädt Bilder von OpenStreetMap. Unter
+          „Details“ gehen die geplanten Stopps an Overpass und Photon, damit Du Restaurants und Tankstellen siehst. Holst Du dort Spritpreise, geht der Stopp an Tankerkönig. Dein Name und Dein Fahrzeug gehen nicht mit.
         </p>
         <div className="grid grid-cols-2 gap-3 border-t border-white/8 pt-4">
           <Field label="Strecke (km)">

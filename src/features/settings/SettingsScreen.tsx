@@ -1,8 +1,9 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import {
   AlertTriangle,
   CheckCircle2,
-  Download,
+  ChevronRight,
   ExternalLink,
   Eye,
   EyeOff,
@@ -11,12 +12,14 @@ import {
   ShieldCheck,
   Sparkles,
 } from 'lucide-react'
+import { Symbol3D } from '../../components/Symbol'
 import { SERVICES_TEXT } from '../../data/services'
 import { Page, PageHeader } from '../../app/AppShell'
 import { Badge, Button, Card, Field, Input, SectionTitle, Segmented, Select, cn } from '../../components/ui'
 import { useAppStore, type AiModel, type AiProvider } from '../../store/useAppStore'
 import { verifyApiKey, type KeyCheck } from '../../lib/ai/client'
 import { clearFiles } from '../../lib/fileStore'
+import { FuelPriceSettings } from './FuelPriceSettings'
 
 const MODELS: { value: AiModel; label: string; hint: string }[] = [
   { value: 'claude-sonnet-5', label: 'Claude Sonnet 5', hint: 'Empfohlen – schnell und stark' },
@@ -67,32 +70,6 @@ export default function SettingsScreen() {
     }
     setResult(check)
     setChecking(false)
-  }
-
-  const exportData = () => {
-    const state = useAppStore.getState()
-    const data = {
-      exportedAt: new Date().toISOString(),
-      vehicles: state.vehicles,
-      maintenance: state.maintenance,
-      activities: state.activities,
-      diagnoses: state.diagnoses,
-      documents: state.documents,
-      saleFolders: state.saleFolders,
-      fuelEntries: state.fuelEntries,
-      travelPlans: state.travelPlans,
-      favoriteTrips: state.favoriteTrips,
-      everyday: state.everyday,
-      // Der API-Schlüssel wird bewusst NICHT exportiert
-      settings: { ...state.settings, apiKey: '', googleApiKey: '' },
-    }
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `meraq-daten-${new Date().toISOString().slice(0, 10)}.json`
-    a.click()
-    URL.revokeObjectURL(url)
   }
 
   const doReset = async () => {
@@ -284,6 +261,8 @@ export default function SettingsScreen() {
           </Card>
         </section>
 
+        <FuelPriceSettings />
+
         <section>
           <SectionTitle title="Persönliches" />
           <Card className="space-y-4">
@@ -351,13 +330,14 @@ export default function SettingsScreen() {
                 Es gibt keinen MERAQ-Server und kein Konto. {SERVICES_TEXT} Löschst Du die Browserdaten, ist alles weg.
               </p>
             </div>
-            <Button variant="outline" full icon={<Download size={17} />} onClick={exportData}>
-              Daten exportieren (JSON)
-            </Button>
-            <p className="text-[12px] leading-relaxed text-ink-muted">
-              Enthält Fahrzeuge, Historie, Tankbuch und Reisen als Text, auch Kennzeichen,
-              Fahrgestellnummer und Deine Orte. Gib die Datei nicht weiter. Fotos, Dokumente, Unterhaltungen, Teile-Scans, Kostenvoranschläge und die Werkstattsuche sind nicht dabei.
-            </p>
+            <Link to="/backup" className="glass flex items-center gap-3 rounded-[14px] p-3 active:scale-[.99]">
+              <Symbol3D name="schild" size={40} />
+              <span className="min-w-0 flex-1">
+                <span className="block text-[14.5px] font-semibold">Sichern und umziehen</span>
+                <span className="block text-[12.5px] leading-snug text-ink-muted">Alles samt Fotos in eine Datei, auch fürs neue Handy</span>
+              </span>
+              <ChevronRight size={17} className="shrink-0 text-ink-faint" />
+            </Link>
             {resetFailed && (
               <p className="text-[12.5px] leading-relaxed text-danger">
                 Die gespeicherten Fotos und Dokumente ließen sich nicht löschen. Es wurde nichts
@@ -367,7 +347,7 @@ export default function SettingsScreen() {
             {confirmReset ? (
               <div className="space-y-2 rounded-xl border border-danger/30 bg-danger/8 p-3">
                 <p className="text-[13px] font-medium text-danger">
-                  Wirklich alles zurücksetzen? Fahrzeuge, Dokumente, Unterhaltungen, Reisen und Orte werden gelöscht.
+                  Wirklich alles zurücksetzen? Fahrzeuge, Dokumente, Unterhaltungen, Reisen und Orte werden gelöscht. Gespeicherte Sicherungsdateien bleiben und lassen sich wieder einspielen.
                 </p>
                 <div className="flex gap-2">
                   <Button variant="danger" size="sm" full onClick={doReset}>

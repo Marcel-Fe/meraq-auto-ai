@@ -21,6 +21,7 @@ const Value = lazy(() => import('../features/value/ValueScreen'))
 const Parts = lazy(() => import('../features/parts/PartsScreen'))
 const RepairCosts = lazy(() => import('../features/repair/RepairCostScreen'))
 const Documents = lazy(() => import('../features/documents/DocumentsScreen'))
+const Scan = lazy(() => import('../features/scan/ScanScreen'))
 const Invoice = lazy(() => import('../features/invoice/InvoiceScreen'))
 const Workshops = lazy(() => import('../features/workshops/WorkshopsScreen'))
 const More = lazy(() => import('../features/more/MoreScreen'))
@@ -33,6 +34,9 @@ const Reminders = lazy(() => import('../features/reminders/RemindersScreen'))
 const Compare = lazy(() => import('../features/compare/CompareScreen'))
 const History = lazy(() => import('../features/history/HistoryScreen'))
 const Fuel = lazy(() => import('../features/fuel/FuelScreen'))
+const Backup = lazy(() => import('../features/settings/BackupScreen'))
+const Mechanic = lazy(() => import('../features/mechanic/MechanicScreen'))
+const FuelAdvice = lazy(() => import('../features/fuel/FuelAdviceScreen'))
 const Week = lazy(() => import('../features/week/WeekScreen'))
 const Travel = lazy(() => import('../features/travel/TravelScreen'))
 const RoutePage = lazy(() => import('../features/travel/RouteScreen'))
@@ -97,12 +101,16 @@ export function App() {
                     <Route path="/parts" element={<Parts />} />
                     <Route path="/repair-costs" element={<RepairCosts />} />
                     <Route path="/documents" element={<Documents />} />
+                    <Route path="/scan" element={<Scan />} />
                     <Route path="/invoice" element={<Invoice />} />
                     <Route path="/reminders" element={<Reminders />} />
                     <Route path="/compare" element={<Compare />} />
                     <Route path="/history" element={<History />} />
                     <Route path="/sale" element={<Sale />} />
                     <Route path="/fuel" element={<Fuel />} />
+                    <Route path="/backup" element={<Backup />} />
+                    <Route path="/mechanic" element={<Mechanic />} />
+                    <Route path="/refuel" element={<FuelAdvice />} />
                     <Route path="/week" element={<Week />} />
                     <Route path="/travel" element={<Travel />} />
                     <Route path="/route" element={<RoutePage />} />

@@ -24,6 +24,7 @@ import { weekCosts } from '../../lib/week'
 import { formatDate, formatEur, formatEurCents } from '../../lib/format'
 import { hasApiKey } from '../../lib/ai/client'
 import { useNotices } from '../notices/useNotices'
+import { DestinationCard } from './DestinationCard'
 import { EverydaySheet } from './EverydaySheet'
 import { useHomeWeather } from './useHomeWeather'
 
@@ -32,14 +33,16 @@ const QUICK_ACTIONS: { symbol: SymbolName; label: string; to: string }[] = [
   { symbol: 'sparschwein', label: 'Kosten', to: '/costs' },
   { symbol: 'route', label: 'Route', to: '/travel' },
   { symbol: 'wartung', label: 'Wartung', to: '/maintenance' },
-  { symbol: 'beleg', label: 'Beleg scannen', to: '/invoice' },
+  { symbol: 'beleg', label: 'Beleg scannen', to: '/scan' },
   { symbol: 'tanken', label: 'Tanken', to: '/fuel' },
   { symbol: 'historie', label: 'Historie', to: '/history' },
   { symbol: 'verkaufen', label: 'Verkaufen', to: '/sale' },
 ]
 
 const ALL_FEATURES: { symbol: SymbolName; label: string; to: string }[] = [
+  { symbol: 'kanister', label: 'Wo tanken?', to: '/refuel' },
   { symbol: 'dokumente', label: 'Dokumente', to: '/documents' },
+  { symbol: 'beleg', label: 'Rechnung erklären', to: '/invoice' },
   { symbol: 'kamera', label: 'Teil im Foto', to: '/part-finder' },
   { symbol: 'diagnose', label: 'Diagnose', to: '/diagnosis' },
   { symbol: 'handbuch', label: 'Handbuch', to: '/manual' },
@@ -220,6 +223,17 @@ export default function DashboardScreen() {
           )}
         </section>
 
+        <DestinationCard key={vehicle.id} vehicleId={vehicle.id} />
+
+        <Link to="/mechanic" className="glow-violet flex items-center gap-3.5 rounded-[20px] p-4 active:scale-[.99]">
+          <Symbol3D name="werkzeug" size={50} />
+          <span className="min-w-0 flex-1">
+            <span className="block text-[16px] font-semibold">Kleiner Mechaniker</span>
+            <span className="block text-[13px] leading-snug text-ink-muted">Geräusch, Leuchte, startet nicht? Ich zeige Dir, wo es sitzen kann.</span>
+          </span>
+          <ChevronRight size={18} className="shrink-0 text-ink-muted" />
+        </Link>
+
         <Link to={costs ? '/week' : '/costs'} className="glow-teal flex items-center gap-3.5 rounded-[20px] p-4 active:scale-[.99]">
           <Symbol3D name="euro" size={50} />
           <span className="min-w-0 flex-1">
@@ -283,7 +297,7 @@ export default function DashboardScreen() {
                 icon={<Symbol3D name="beleg" size={30} />}
                 title="Ersten Beleg scannen"
                 subtitle="So beginnt die Geschichte Deines Fahrzeugs"
-                to="/invoice"
+                to="/scan"
               />
             )}
           </RowGroup>
@@ -342,7 +356,7 @@ export default function DashboardScreen() {
           <SectionTitle title="Alle Funktionen" />
           <div className="grid grid-cols-4 gap-2.5">
             {ALL_FEATURES.map((a) => (
-              <Tile key={a.to} symbol={a.symbol} label={a.label} to={a.to} />
+              <Tile key={a.to} symbol={a.to === '/refuel' && electric ? 'strom' : a.symbol} label={a.to === '/refuel' && electric ? 'Wo laden?' : a.label} to={a.to} />
             ))}
           </div>
         </section>

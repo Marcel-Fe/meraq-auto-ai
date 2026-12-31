@@ -1,18 +1,24 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronRight, Navigation, Phone } from 'lucide-react'
 import { Symbol3D, type SymbolName } from '../../components/Symbol'
 import { Page } from '../../app/AppShell'
 import { RouteMap } from '../../components/RouteMap'
 import { ScreenHead } from '../../components/ScreenHead'
+import { UndoBar } from '../../components/UndoBar'
 import { useActiveVehicle, useTravelPlan } from '../../store/useAppStore'
 import { breaksFor, routeUrl, searchUrl, telHref, tripCost } from '../../lib/travel'
 import { formatDuration } from '../../lib/live'
 import { formatEur, formatKm } from '../../lib/format'
+import { forgetTrip, tripUndo } from '../../lib/tripUndo'
+import { TripPlan } from './TripPlan'
 
 export default function RouteScreen() {
   const vehicle = useActiveVehicle()
   const plan = useTravelPlan(vehicle?.id)
   const route = plan.route
+  const [undo, setUndo] = useState(() => tripUndo(vehicle?.id))
+  const [livePrice, setLivePrice] = useState<number>()
   const head = <ScreenHead backTo="/travel" title="Route & Stopps" icon={<Symbol3D name="route" size={50} />} subtitle="Strecke, Zeit, Pausen und Kosten" />
 
   if (!vehicle || !route) {
@@ -30,7 +36,7 @@ export default function RouteScreen() {
   }
 
   const electric = vehicle.fuel === 'Elektro'
-  const cost = tripCost(vehicle, route.km, plan.price)
+  const cost = tripCost(vehicle, route.km, plan.price ?? livePrice)
   const stops = breaksFor(route.minutes)
   const facts: { symbol: SymbolName; value: string; hint: string }[] = [
     { symbol: 'auto', value: formatKm(route.km), hint: `ca. ${formatDuration(route.minutes)}` },
@@ -79,7 +85,9 @@ export default function RouteScreen() {
           ))}
         </div>
         <p className="text-[12px] leading-relaxed text-ink-muted">
-          Zeit ohne Stau, Kosten für die einfache Fahrt ohne Maut.
+          Zeit ohne Stau, Kosten für die einfache Fahrt ohne Maut
+          {cost && ` mit ${plan.price || livePrice ? '' : 'angenommenen '}${cost.price.toLocaleString('de-DE', { maximumFractionDigits: 3 })} € je ${cost.unit === 'l' ? 'Liter' : cost.unit}`}.
+          {!cost && ' Für die Kosten fehlt noch der Verbrauch, trage ihn hier drunter ein.'}
         </p>
         <a
           href={routeUrl(plan.from, plan.to)}
@@ -90,6 +98,7 @@ export default function RouteScreen() {
           <Navigation size={18} />
           In Google Maps starten
         </a>
+        <TripPlan key={`${vehicle.id}-${plan.to}`} vehicle={vehicle} route={route} onPrice={setLivePrice} />
         <h2 className="pt-3 text-[17px] font-semibold">Rund um {route.to.label.split(',')[0]}</h2>
         {places.map((p) => (
           <a
@@ -126,6 +135,19 @@ export default function RouteScreen() {
           )}
         </div>
       </div>
+      {undo?.replaced && (
+        <UndoBar
+          text={`${undo.name} ersetzt ${undo.replaced}`}
+          onUndo={() => {
+            undo.back()
+            setUndo(null)
+          }}
+          onDismiss={() => {
+            forgetTrip()
+            setUndo(null)
+          }}
+        />
+      )}
     </Page>
   )
 }

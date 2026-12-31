@@ -8,6 +8,7 @@ import { manualZonesFor } from '../../data/manual'
 import type { ManualHotspot, PartExplanation } from '../../types'
 import { askAi, describeAiError, hasApiKey } from '../../lib/ai/client'
 import { SYSTEM_ASSISTANT, vehicleContext } from '../../lib/ai/prompts'
+import { hasWebgl } from '../../lib/webgl'
 import { explainPart } from '../../lib/partExplain'
 import { useActiveVehicle, useAppStore } from '../../store/useAppStore'
 import { PartExplanationView } from './PartExplanationView'
@@ -16,16 +17,6 @@ import { ZoneScene } from './ZoneScene'
 
 // Three.js wiegt rund 150 kB gzip – erst laden, wenn die 3D-Ansicht wirklich gezeigt wird
 const CarScene3D = lazy(() => import('./CarScene3D'))
-
-/** Kann das Gerät WebGL? Ohne das bleibt es bei der schematischen Zeichnung. */
-function hasWebgl() {
-  try {
-    const canvas = document.createElement('canvas')
-    return !!(canvas.getContext('webgl2') ?? canvas.getContext('webgl'))
-  } catch {
-    return false
-  }
-}
 
 export default function ManualScreen() {
   const vehicle = useActiveVehicle()

@@ -5,6 +5,7 @@
  * Aufruf: npm run test:week
  */
 import { averageConsumption, consumptionLegs, fuelProblem, unitsFor } from '../src/lib/fuel.ts'
+import { adviseFuel, breakEvenCents, parseKm, parsePrice } from '../src/lib/fuelAdvice.ts'
 import { weekArchive, weekReport, weekStart } from '../src/lib/week.ts'
 import { routeUrl, telHref, tripCost } from '../src/lib/travel.ts'
 import { checklistFor } from '../src/data/travel.ts'
@@ -63,6 +64,29 @@ eq('E-Auto ohne Ölstand', ids(car({ fuel: 'Elektro' })).includes('oil'), false)
 eq('E-Auto mit Ladekabel', ids(car({ fuel: 'Elektro' })).includes('cable'), true)
 eq('Motorrad mit Kette, ohne Wischer', ids(car({ kind: 'motorcycle' })).filter((i) => ['chain', 'wipers'].includes(i)).join(), 'chain')
 
+console.log('Tank-Berater')
+const golf = { per100: 7, amount: 40, kmLeft: 50 }
+const at = (id, price, km, onRoute = true) => ({ id, price, km, onRoute })
+const pick = (car, ...list) => { const a = adviseFuel(car, list); return `${a.best?.id}/${a.reason}` }
+eq('Günstiger am Weg gewinnt', pick(golf, at('a', 1.9, 5), at('b', 1.75, 20)), 'b/cheaper')
+eq('Ersparnis stimmt', Math.round(adviseFuel(golf, [at('a', 1.9, 5), at('b', 1.75, 20)]).saving * 100), 600)
+eq('Umweg zählt hin und zurück', Math.round(adviseFuel(golf, [at('b', 2, 10, false)]).best.detourEur * 100), 280)
+eq('Umweg frisst den Vorteil', pick(golf, at('a', 1.8, 5), at('b', 1.75, 12, false)), 'a/cheaper')
+eq('Kaum Unterschied: die am Weg', pick(golf, at('a', 1.75, 5), at('b', 1.67, 12, false)), 'a/closer')
+eq('Unter 50 Cent zählt der kürzere Weg', pick(golf, at('a', 1.75, 5), at('b', 1.745, 20)), 'a/closer')
+eq('Nicht mit leerem Tank zur billigen', pick(golf, at('a', 1.9, 5), at('b', 1.6, 40)), 'a/only')
+eq('Die zu weite wird genannt', adviseFuel(golf, [at('a', 1.9, 5), at('b', 1.6, 40)]).risky?.id, 'b')
+eq('Alles knapp: die nächste', pick({ ...golf, kmLeft: 20 }, at('a', 1.9, 8), at('b', 1.6, 15)), 'a/nearest')
+eq('Keine erreichbar', pick({ ...golf, kmLeft: 5 }, at('a', 1.9, 8)), 'undefined/none')
+eq('Reichweite unbekannt: nur rechnen', pick({ ...golf, kmLeft: undefined }, at('a', 1.9, 8), at('b', 1.6, 90)), 'b/cheaper')
+const cents = breakEvenCents(golf, 1.8, 10)
+eq('Schwelle: darüber lohnt der Umweg', adviseFuel(golf, [at('b', 1.8 - cents / 100, 5, false)]).best.total <= 40 * 1.8, true)
+eq('Schwelle: darunter nicht', adviseFuel(golf, [at('b', 1.8 - (cents - 1) / 100, 5, false)]).best.total > 40 * 1.8, true)
+eq('Preise in jeder Schreibweise', ['1,749', '1.749', '174,9', '1749', '1,749 €'].map(parsePrice).join(), Array(5).fill(1.749).join())
+eq('Strompreis', parsePrice('0,49'), 0.49)
+eq('Unsinn ergibt keinen Preis', [parsePrice(''), parsePrice('abc'), parsePrice('-1')].every((x) => x === undefined), true)
+eq('Null Kilometer sind erlaubt, leer nicht', `${parseKm('0')}/${parseKm('')}`, '0/undefined')
+
 console.log('Quiz')
 eq('Keine doppelten Fragen', new Set(QUIZ.map((q) => q.id)).size, QUIZ.length)
 eq('Keine doppelten Antworten', QUIZ.every((q) => new Set(q.answers).size === 3), true)
@@ -74,4 +98,4 @@ if (problems.length) {
   console.log(`\n${problems.length} PROBLEME`)
   process.exit(1)
 }
-console.log('\nOK – Tankbuch, Woche, Reisen und Quiz rechnen richtig.')
+console.log('\nOK – Tankbuch, Tank-Berater, Woche, Reisen und Quiz rechnen richtig.')
