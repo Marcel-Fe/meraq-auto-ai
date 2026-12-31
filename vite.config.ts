@@ -6,11 +6,14 @@ import { VitePWA } from 'vite-plugin-pwa'
 // base muss dem Repo-Namen entsprechen, damit GitHub Pages die Assets findet
 export default defineConfig({
   base: '/meraq-auto-ai/',
+  define: { __BUILD_TIME__: JSON.stringify(new Date().toISOString()) },
   plugins: [
     react(),
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
+      // Anmeldung und Austausch übernimmt src/lib/appUpdate.ts
+      injectRegister: false,
       includeAssets: ['icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'],
       manifest: {
         name: 'MERAQ AUTO AI',
@@ -36,6 +39,9 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,png,svg,webp,woff2}'],
+        // Ohne eigene Angabe fehlt clientsClaim, sobald injectRegister aus ist
+        clientsClaim: true,
+        skipWaiting: true,
         navigateFallback: '/meraq-auto-ai/index.html',
         runtimeCaching: [
           {

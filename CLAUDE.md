@@ -158,6 +158,7 @@ npm run test:weekui     # Tankbuch, Tank-Berater, Woche, Reisen, Quiz und Übern
 npm run test:backupui   # Umzug auf ein neues Gerät samt Fotos und Rückgängig
 npm run test:partrequestui # vom Teil zur fertigen Anfrage samt HSN/TSN
 npm run test:typekeysui # zwei Nummern eintippen, Marke und Modell stehen im Formular
+npm run test:updateui   # neue Version kommt an, auch bei offener App (eigener Server)
 npm run test:receiptui  # mehrere Belege scannen, ablegen und zurücknehmen, KI abgefangen
 npm run test:tripui     # vom Ziel zum fertigen Plan samt Spritpreisen, Dienste abgefangen
 npm run test:mechanicui # vom Problem zum leuchtenden Bauteil
@@ -184,6 +185,9 @@ sicher, dass jeder Screen das Passende zeigt und das Unpassende weglässt.
 Screenshots danach auch ansehen — Farbfehler bestehen den Test, sehen aber falsch aus.
 
 ## Deploy
+
+Neue Versionen holt [src/lib/appUpdate.ts](src/lib/appUpdate.ts): unberührt lädt die App selbst neu, sonst fragt eine Leiste.
+Welcher Stand läuft, steht unten in den Einstellungen.
 
 Push auf `main` → GitHub Actions baut und veröffentlicht automatisch:
 **https://marcel-fe.github.io/meraq-auto-ai/**

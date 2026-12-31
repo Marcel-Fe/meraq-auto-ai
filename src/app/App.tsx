@@ -1,3 +1,4 @@
+import { UpdateBar } from '../components/UpdateBar'
 import { Suspense, lazy, useEffect } from 'react'
 import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { BottomNav } from './AppShell'
@@ -74,6 +75,7 @@ export function App() {
   return (
     <HashRouter>
       <ScrollToTop />
+      <UpdateBar />
       <ErrorBoundary>
       <Suspense fallback={<LoadingPage />}>
         <Routes>

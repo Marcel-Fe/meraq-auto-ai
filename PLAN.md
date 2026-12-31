@@ -308,6 +308,9 @@ Erledigt ✅
 31. **3D-Symbole überall** (31.12.2026): 17 neue Symbole für Fahrzeugdaten, Wartungsplan, Kosten, Einführung und Diagnose;
     `lib/workSymbol.ts` wählt zu jeder Arbeit das passende. Eine abgelaufene HU trägt ein Warndreieck.
 
+32. **Neue Versionen kommen von selbst an** (31.12.2026; `lib/appUpdate.ts`, `components/UpdateBar.tsx`): Die App prüft bei
+    jedem Zurückkehren. Vorher blieb die installierte App auf dem iPhone auf dem alten Stand, bis sie ganz geschlossen wurde.
+
 ## Als Nächstes
 
 Ziele und Reihenfolge stehen in `../WUENSCHE_ALLTAGSBEGLEITER.md` (nicht im öffentlichen Repository).

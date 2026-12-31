@@ -49,6 +49,7 @@ const UI = [
   ['Haendler-Anfrage (Oberflaeche)', 'scripts/test-part-request-ui.mjs'],
   ['Sicherung (Oberflaeche)', 'scripts/test-backup-ui.mjs'],
   ['Schluesselnummern (Oberflaeche)', 'scripts/test-type-keys-ui.mjs'],
+  ['Neue Version (Oberflaeche)', 'scripts/test-update-ui.mjs'],
   ['Beleg-Scan (Oberflaeche)', 'scripts/test-receipt-ui.mjs'],
   ['Fahrt und Spritpreise (Oberflaeche)', 'scripts/test-trip-ui.mjs'],
   ['Spracheingabe (Oberflaeche)', 'scripts/test-voice-input.mjs'],

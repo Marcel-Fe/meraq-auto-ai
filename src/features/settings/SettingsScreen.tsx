@@ -369,6 +369,8 @@ export default function SettingsScreen() {
             </p>
             <p className="mt-3 text-[11.5px] text-ink-faint">
               Mehr Leben. Weniger Stress. · Version 1.0
+              <br />
+              Stand {new Date(__BUILD_TIME__).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' })} Uhr
             </p>
           </Card>
         </section>
