@@ -310,11 +310,14 @@ Erledigt ✅
 
 32. **Neue Versionen kommen von selbst an** (31.12.2026; `lib/appUpdate.ts`, `components/UpdateBar.tsx`): Die App prüft bei
     jedem Zurückkehren. Vorher blieb die installierte App auf dem iPhone auf dem alten Stand, bis sie ganz geschlossen wurde.
+33. **Scan läuft mit echter KI** (31.12.2026; `lib/ai/google.ts`, `lib/ai/client.ts`): Erster Lauf gegen das echte Google.
+    Das Feld „title“ ging beim Übersetzen verloren, Google lehnte jeden Beleg ab. Antwortet ein Modell 20 Sekunden nicht
+    oder ist sein Kontingent leer, übernimmt für 10 Minuten ein kleineres. Geprüft mit zwei erfundenen Belegen.
 
 ## Als Nächstes
 
 Ziele und Reihenfolge stehen in `../WUENSCHE_ALLTAGSBEGLEITER.md` (nicht im öffentlichen Repository).
-Zuerst: Beleg-Scan mit echten Belegen und echter KI prüfen.
+Zuerst: Beleg-Scan mit echten, fotografierten Belegen am iPhone prüfen.
 
 ## Offen
 

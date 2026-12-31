@@ -30,11 +30,21 @@ try {
   const page = await (await browser.newContext({ ...phone, viewport: { width: 390, height: 664 }, locale: 'de-DE', serviceWorkers: 'block' })).newPage()
   page.on('pageerror', (e) => problems.push(`[pageerror] ${e.message.slice(0, 200)}`))
   let asked = 0
+  const scannedWith = []
   await page.route('**/generativelanguage.googleapis.com/**', (r) => {
     const headers = { 'access-control-allow-origin': '*' }
     if (!r.request().url().includes('generateContent'))
-      return r.fulfill({ headers, json: { models: [{ name: 'models/gemini-flash-latest', displayName: 'Gemini Flash', supportedGenerationMethods: ['generateContent'] }] } })
+      return r.fulfill({ headers, json: { models: [{ name: 'models/gemini-flash-latest', displayName: 'Gemini Flash', supportedGenerationMethods: ['generateContent'] }, { name: 'models/gemini-flash-lite-latest', displayName: 'Gemini Flash Lite', supportedGenerationMethods: ['generateContent'] }] } })
+    // Wie das echte Google: Pflichtfelder, die nicht beschrieben sind, werden abgelehnt
+    const schema = r.request().postDataJSON()?.tools?.[0]?.functionDeclarations?.[0]?.parameters
+    const missing = schema?.required?.find((name) => !schema.properties?.[name])
+    if (missing) return r.fulfill({ status: 400, headers, json: { error: { message: `required: ${missing} is not defined` } } })
     const isScan = (r.request().postData() ?? '').includes('beleg_einsortieren')
+    if (isScan) {
+      scannedWith.push(r.request().url().match(/models\/([^:]+):/)?.[1])
+      // Überlastetes Modell: Google antwortet gar nicht, die App muss ausweichen
+      if (scannedWith.length === 1) return
+    }
     const parts = isScan ? [{ functionCall: { name: 'beleg_einsortieren', args: ANSWERS[asked++ % ANSWERS.length] } }] : [{ text: 'OK' }]
     return r.fulfill({ headers, json: { candidates: [{ content: { parts } }] } })
   })
@@ -80,6 +90,7 @@ try {
   await button('Stimmt, einsortieren').click()
 
   await page.locator('[data-draft="workshop"]').waitFor()
+  check('Schweigt das Modell, liest ein kleineres weiter', scannedWith.join() === 'gemini-flash-latest,gemini-flash-lite-latest,gemini-flash-lite-latest' && (await store()).settings.googleModel === 'gemini-flash-latest')
   let s = await store()
   check('Tankbeleg liegt im Tankbuch', s.fuelEntries.some((f) => f.vehicleId === id && f.amount === 40.68))
   await page.screenshot({ path: `${OUT}/rechnung.png`, fullPage: true })

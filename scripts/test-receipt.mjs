@@ -2,6 +2,7 @@
  * Beleg-Scan als reine Logik: Was die KI liest, landet richtig, Unsinn fällt durch,
  * Vorhandenes wird nicht überschrieben. Aufruf: npm run test:receipt
  */
+import { cleanSchema } from '../src/lib/ai/google.ts'
 import { alreadyFiled, cleanReceipt, draftFrom, fileAs, fuelMismatch, vehicleFor } from '../src/lib/receiptScan.ts'
 
 const problems = []
@@ -23,6 +24,9 @@ const bad = read({ kind: 'fuel', title: 5, date: '2027-01-01', totalGrossEur: -3
 eq('Unsinn fällt durch', [bad.title, bad.day, bad.totalEur, bad.amount, bad.unit, bad.services, bad.maintenanceKinds], ['Tankbeleg', undefined, undefined, undefined, undefined, [], ['oil']])
 
 eq('Kilometer als Kommazahl bleibt leer', read({ kind: 'workshop', mileage: 45.321 }).mileage, undefined)
+
+console.log('Schema für Google')
+eq('Feld „title“ bleibt, Schlüsselwort „title“ geht', cleanSchema({ type: 'object', title: 'X', additionalProperties: false, properties: { title: { type: 'string', title: 'Y', default: '' } }, required: ['title'] }), { type: 'object', properties: { title: { type: 'string' } }, required: ['title'] })
 
 console.log('Tankbeleg')
 const fuel = read({ kind: 'fuel', title: 'Super', date: '2026-06-14', totalGrossEur: 71.15, amount: 40.68, unit: 'l', fuelName: 'Super E10' })

@@ -102,6 +102,8 @@ Route in [src/app/App.tsx](src/app/App.tsx) ergänzen, in `scripts/smoke-test.mj
   wissen, welcher Anbieter eingestellt ist.**
 - Google-Modelle nie fest hinterlegen — Google benennt sie um. Die Liste kommt beim
   Prüfen des Schlüssels über `listGoogleModels()`.
+- Schweigt ein Google-Modell oder ist es überlastet, weicht `withGoogleModelRepair()` vorübergehend auf ein „flash-lite“ aus.
+  Abgefangene Antworten in Tests müssen so streng sein wie das echte Google (Pflichtfelder prüfen).
 - Beim kostenlosen Google-Kontingent wertet Google Eingaben zur Produktverbesserung aus.
   Dieser Hinweis muss in den Einstellungen sichtbar bleiben.
 - Der System-Prompt gehört in [src/lib/ai/prompts.ts](src/lib/ai/prompts.ts), der Fahrzeugkontext

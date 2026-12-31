@@ -63,17 +63,23 @@ function toContents(messages: Anthropic.MessageParam[]): GoogleContent[] {
  * Google nimmt eine Teilmenge von JSON-Schema an und antwortet auf unbekannte
  * Schlüssel mit 400. Entfernt werden deshalb die Felder, die Anthropic zwar
  * erlaubt, Google aber nicht kennt.
+ *
+ * Unter `properties` stehen Feldnamen, keine Schlüsselwörter: Ein Feld namens „title“
+ * muss bleiben, sonst lehnt Google die Anfrage ab, weil `required` ins Leere zeigt.
  */
 const UNSUPPORTED = new Set(['$schema', 'additionalProperties', 'default', 'examples', 'title'])
 
-function cleanSchema(schema: unknown): unknown {
+export function cleanSchema(schema: unknown): unknown {
   if (Array.isArray(schema)) return schema.map(cleanSchema)
   if (!schema || typeof schema !== 'object') return schema
 
   const out: Record<string, unknown> = {}
   for (const [key, value] of Object.entries(schema as Record<string, unknown>)) {
     if (UNSUPPORTED.has(key)) continue
-    out[key] = cleanSchema(value)
+    out[key] =
+      key === 'properties' && value && typeof value === 'object'
+        ? Object.fromEntries(Object.entries(value).map(([name, field]) => [name, cleanSchema(field)]))
+        : cleanSchema(value)
   }
   return out
 }

@@ -77,17 +77,71 @@ function isUnknownModel(err: unknown) {
 async function withGoogleModelRepair<T>(
   key: string,
   model: string,
-  call: (model: string) => Promise<T>,
+  outer: AbortSignal | undefined,
+  call: GoogleCall<T>,
 ): Promise<T> {
+  if (busy?.model === model && Date.now() < busy.until) return attempt(busy.instead, outer, call)
+
+  let started = false
   try {
-    return await call(model)
+    return await attempt(model, outer, (m, signal, onStart) =>
+      call(m, signal, () => {
+        started = true
+        onStart()
+      }),
+    )
   } catch (err) {
-    if (!isUnknownModel(err)) throw err
-    const models = await listGoogleModels(key)
-    const next = models[0]?.id
-    if (!next || next === model) throw err
-    useAppStore.getState().updateSettings({ googleModel: next })
-    return call(next)
+    if (started || outer?.aborted) throw err
+
+    if (isUnknownModel(err)) {
+      const next = (await listGoogleModels(key, outer))[0]?.id
+      if (!next || next === model) throw err
+      useAppStore.getState().updateSettings({ googleModel: next })
+      return attempt(next, outer, call)
+    }
+
+    if (!isOverloaded(err)) throw err
+    const small = (await listGoogleModels(key, outer)).filter((m) => m.id.includes('flash-lite') && m.id !== model)
+    const instead = (small.find((m) => m.id.endsWith('-latest')) ?? small[0])?.id
+    if (!instead) throw err
+    // Nur vorübergehend: Die Wahl des Nutzers in den Einstellungen bleibt unverändert
+    busy = { model, instead, until: Date.now() + BUSY_MS }
+    return attempt(instead, outer, call)
+  }
+}
+
+type GoogleCall<T> = (model: string, signal: AbortSignal, onStart: () => void) => Promise<T>
+
+/** So lange darf es bis zum ersten Lebenszeichen dauern */
+const FIRST_ANSWER_MS = 20_000
+/** So lange geht danach jede Frage gleich ans kleinere Modell */
+const BUSY_MS = 10 * 60_000
+let busy: { model: string; instead: string; until: number } | null = null
+
+/** Im kostenlosen Kontingent hat jedes Modell eigene Grenzen, ein anderes kann also frei sein */
+function isOverloaded(err: unknown) {
+  return err instanceof AiHttpError && [429, 500, 502, 503].includes(err.status)
+}
+
+/** Ein Versuch mit Zeitgrenze: Google lässt überlastete Modelle auch einfach schweigen */
+async function attempt<T>(model: string, outer: AbortSignal | undefined, call: GoogleCall<T>): Promise<T> {
+  const inner = new AbortController()
+  const cancel = () => inner.abort()
+  if (outer?.aborted) cancel()
+  outer?.addEventListener('abort', cancel)
+  let silent = false
+  const timer = setTimeout(() => {
+    silent = true
+    cancel()
+  }, FIRST_ANSWER_MS)
+  try {
+    return await call(model, inner.signal, () => clearTimeout(timer))
+  } catch (err) {
+    if (silent && !outer?.aborted) throw new AiHttpError(503, 'Keine Antwort in der vorgesehenen Zeit.')
+    throw err
+  } finally {
+    clearTimeout(timer)
+    outer?.removeEventListener('abort', cancel)
   }
 }
 
@@ -123,15 +177,18 @@ export async function askAi(opts: AskOptions): Promise<string> {
   if (!key) throw new MissingApiKeyError()
 
   if (provider === 'google') {
-    return withGoogleModelRepair(key, model, (m) =>
+    return withGoogleModelRepair(key, model, opts.signal, (m, signal, onStart) =>
       askGoogle({
         apiKey: key,
         model: m,
         system: opts.context ? `${opts.system}\n\n${opts.context}` : opts.system,
         messages: opts.messages,
         maxTokens: opts.maxTokens ?? 2048,
-        signal: opts.signal,
-        onText: opts.onText,
+        signal,
+        onText: (delta) => {
+          onStart()
+          opts.onText?.(delta)
+        },
       }),
     )
   }
@@ -176,14 +233,14 @@ export async function askAiStructured<T>(opts: {
   if (!key) throw new MissingApiKeyError()
 
   if (provider === 'google') {
-    return withGoogleModelRepair(key, model, (m) =>
+    return withGoogleModelRepair(key, model, opts.signal, (m, signal) =>
       askGoogleStructured<T>({
         apiKey: key,
         model: m,
         system: opts.context ? `${opts.system}\n\n${opts.context}` : opts.system,
         messages: opts.messages,
         maxTokens: opts.maxTokens ?? 2048,
-        signal: opts.signal,
+        signal,
         toolName: opts.toolName,
         toolDescription: opts.toolDescription,
         schema: opts.schema,
@@ -251,14 +308,14 @@ export async function transcribeAudio(opts: {
   const parsed = splitDataUrl(opts.audioDataUrl)
   if (!parsed) throw new Error('Die Aufnahme konnte nicht gelesen werden.')
 
-  return withGoogleModelRepair(key, model, (m) =>
+  return withGoogleModelRepair(key, model, opts.signal, (m, signal) =>
     transcribeGoogle({
       apiKey: key,
       model: m,
       system: opts.context ? `${opts.system}\n\n${opts.context}` : opts.system,
       audio: { mimeType: parsed.mediaType, data: parsed.data },
       instruction: 'Schreibe wortgetreu auf, was in dieser Aufnahme gesagt wird. Nur den Wortlaut.',
-      signal: opts.signal,
+      signal,
     }),
   )
 }
