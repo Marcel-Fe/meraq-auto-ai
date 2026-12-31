@@ -189,6 +189,7 @@ await page.waitForTimeout(400)
 
 // --- Vorgabe muss der kostenlose Weg sein ---
 await goto('#/settings')
+await page.getByText('Google Gemini').first().waitFor({ timeout: 15000 }).catch(() => {})
 const settings = await text()
 if (!settings.includes('kostenlos')) problems.push('[einstellungen] Der kostenlose Weg wird nicht beworben')
 if (!settings.includes('Google')) problems.push('[einstellungen] Google ist nicht als Anbieter sichtbar')

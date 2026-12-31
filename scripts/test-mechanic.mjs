@@ -9,6 +9,7 @@ import { SYMPTOM_GROUPS, symptomsFor } from '../src/data/symptoms.ts'
 import { MANUAL_ZONES, manualZonesFor } from '../src/data/manual.ts'
 import { GUIDES } from '../src/data/guides.ts'
 import { repairJobsFor } from '../src/data/parts.ts'
+import { workSymbol } from '../src/lib/workSymbol.ts'
 
 const problems = []
 const check = (name, ok, detail = '') => {
@@ -54,6 +55,9 @@ console.log('Sicherheit')
 const everything = Object.values(fleet).flatMap(symptomsFor)
 check('Bremse, Airbag und Reifen tragen den Werkstatt-Hinweis', everything.filter((s) => s.group === 'brake' || /airbag|tire|brake|abs/.test(s.id)).every((s) => s.safety))
 check('Rote Leuchten und Bremsausfall heißen „Sofort anhalten“', ['oil-light', 'hot', 'brake-light', 'brake-soft', 'brake-grind', 'fuel-smell', 'burning'].every((id) => everything.filter((s) => s.id === id).every((s) => s.urgency === 'stop')))
+
+const symbols = { Bremsflüssigkeit: 'bremsfluessigkeit', 'Bremsbeläge vorne wechseln': 'bremse', Luftfilter: 'luftfilter', Innenraumfilter: 'innenraumfilter', 'Steuerkette / Zahnriemen': 'zahnriemen', 'Antriebskette spannen und pflegen': 'kette', Ölwechsel: 'oel', 'Räder wechseln': 'reifen', Starterbatterie: 'batterie', Fensterheber: 'werkzeug' }
+for (const [name, want] of Object.entries(symbols)) check(`Symbol zu „${name}“`, workSymbol(name, 'werkzeug') === want, workSymbol(name, 'werkzeug'))
 
 if (problems.length) {
   console.log(`\n${problems.length} PROBLEME`)

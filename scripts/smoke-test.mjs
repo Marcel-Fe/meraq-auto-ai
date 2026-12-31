@@ -145,7 +145,7 @@ if (!angebot.includes('soll ich das eintragen')) {
 await page.getByRole('button', { name: 'Eintragen', exact: true }).click()
 await page.waitForTimeout(500)
 await page.evaluate(() => (window.location.hash = '#/history'))
-await page.waitForTimeout(700)
+await page.getByText(/Ölwechsel erledigt/).first().waitFor({ timeout: 15000 }).catch(() => {})
 const verlauf = await page.evaluate(() => document.body.innerText)
 if (!/Ölwechsel erledigt/.test(verlauf)) {
   problems.push('[anleitung] Die erledigte Arbeit steht nicht im Verlauf')

@@ -1,24 +1,6 @@
+import { Symbol3D, type SymbolName } from '../../components/Symbol'
 import { useMemo, useState } from 'react'
-import {
-  BatteryCharging,
-  Check,
-  Circle,
-  Droplet,
-  Fan,
-  Filter,
-  Gauge,
-  Link2,
-  Pencil,
-  Plus,
-  ShieldCheck,
-  Snowflake,
-  Thermometer,
-  Timer,
-  Trash2,
-  Wind,
-  Wrench,
-  Zap,
-} from 'lucide-react'
+import { Check, Pencil, Plus, Trash2 } from 'lucide-react'
 import { Page, PageHeader } from '../../app/AppShell'
 import {
   Badge,
@@ -43,23 +25,23 @@ import {
 import { formatDate, formatKm, todayIso } from '../../lib/format'
 import type { MaintenanceItem, MaintenanceKind } from '../../types'
 
-const ICONS: Record<MaintenanceKind, typeof Wrench> = {
-  oil: Droplet,
-  inspection: Wrench,
-  'brake-fluid': ShieldCheck,
-  'air-filter': Filter,
-  'cabin-filter': Fan,
-  'spark-plugs': Zap,
-  'timing-belt': Timer,
-  'ac-service': Snowflake,
-  tires: Circle,
-  battery: Zap,
-  hu: ShieldCheck,
-  chain: Link2,
-  'valve-clearance': Gauge,
-  coolant: Thermometer,
-  dpf: Wind,
-  'hv-battery': BatteryCharging,
+const ICONS: Record<MaintenanceKind, SymbolName> = {
+  oil: 'oel',
+  inspection: 'wartung',
+  'brake-fluid': 'bremsfluessigkeit',
+  'air-filter': 'luftfilter',
+  'cabin-filter': 'innenraumfilter',
+  'spark-plugs': 'zuendkerze',
+  'timing-belt': 'zahnriemen',
+  'ac-service': 'klima',
+  tires: 'reifen',
+  battery: 'batterie',
+  hu: 'schild',
+  chain: 'kette',
+  'valve-clearance': 'motor',
+  coolant: 'kuehlmittel',
+  dpf: 'partikelfilter',
+  'hv-battery': 'laden',
 }
 
 const KIND_LABELS: Record<MaintenanceKind, string> = {
@@ -228,9 +210,7 @@ export default function MaintenanceScreen() {
         </div>
 
         <Card className="flex items-center gap-3">
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/6 text-brand-teal">
-            <Gauge size={19} />
-          </span>
+          <Symbol3D name="tacho" size={44} />
           <span className="min-w-0 flex-1">
             <span className="block text-[13.5px] font-medium">Kilometerstand</span>
             <span className="tnum block text-[12px] text-ink-muted">
@@ -243,7 +223,6 @@ export default function MaintenanceScreen() {
           <SectionTitle title="Wartungsplan" action={`${list.length} Positionen`} />
           <div className="space-y-2.5">
             {list.map((s) => {
-              const Icon = ICONS[s.item.kind] ?? Wrench
               return (
                 <button
                   key={s.item.id}
@@ -254,7 +233,7 @@ export default function MaintenanceScreen() {
                   <div className="flex items-center gap-3">
                     <span
                       className={cn(
-                        'grid h-10 w-10 shrink-0 place-items-center rounded-xl',
+                        'grid h-12 w-12 shrink-0 place-items-center rounded-[14px]',
                         s.state === 'overdue'
                           ? 'bg-danger/15 text-danger'
                           : s.state === 'due'
@@ -262,7 +241,7 @@ export default function MaintenanceScreen() {
                             : 'bg-white/6 text-brand-teal',
                       )}
                     >
-                      <Icon size={19} />
+                      <Symbol3D name={ICONS[s.item.kind]} size={36} />
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[14.5px] font-medium">{s.item.label}</span>

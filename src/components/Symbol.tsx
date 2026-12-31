@@ -9,7 +9,8 @@ export type SymbolName =
   | 'marktwert' | 'motor' | 'nacht' | 'nebel' | 'notiz' | 'oel' | 'pfote' | 'rechner' | 'regen' | 'reifen'
   | 'route' | 'schild' | 'schnee' | 'schulranzen' | 'sonne' | 'sparschwein' | 'strom' | 'tacho' | 'tanken'
   | 'verkaufen' | 'waage' | 'warndreieck' | 'wartung' | 'werkstatt' | 'werkzeug' | 'autobahn' | 'auspuff' | 'bremsfluessigkeit' | 'druckmesser' | 'kanister' | 'medaille' | 'pokal' | 'turbolader' | 'typenschild'
-  | 'wolke' | 'wolke-sonne' | 'zahnriemen'
+  | 'wolke' | 'wolke-sonne' | 'zahnriemen' | 'getriebe' | 'farbe' | 'fahrzeug-neu' | 'schluessel' | 'luftfilter' | 'zuendkerze' | 'kette' | 'kuehlmittel' | 'klima'
+  | 'partikelfilter' | 'innenraumfilter' | 'telefon' | 'standort' | 'stift' | 'modell-3d' | 'paket' | 'wertverlust'
 
 /** Glänzendes 3D-Symbol im MERAQ-Stil. Reiner Schmuck, die Bedeutung steht immer als Text daneben */
 export function Symbol3D({ name, size = 44, glow = false, className }: { name: SymbolName; size?: number; glow?: boolean; className?: string }) {

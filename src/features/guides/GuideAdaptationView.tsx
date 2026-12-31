@@ -1,4 +1,5 @@
-import { AlertTriangle, Clock, ShieldAlert, Sparkles, Wrench } from 'lucide-react'
+import { Symbol3D } from '../../components/Symbol'
+import { Clock } from 'lucide-react'
 import { Badge, Card, EstimateNote } from '../../components/ui'
 import type { GuideAdaptation } from '../../types'
 
@@ -20,7 +21,7 @@ export function GuideAdaptationView({
     return (
       <Card className="border-warn/30">
         <div className="mb-1.5 flex items-center gap-2 text-warn">
-          <AlertTriangle size={15} />
+          <Symbol3D name="warndreieck" size={26} />
           <span className="text-[13px] font-semibold">Passt so nicht zu Deinem Fahrzeug</span>
         </div>
         <p className="text-[13.5px] leading-relaxed text-ink-muted">
@@ -33,7 +34,7 @@ export function GuideAdaptationView({
   return (
     <Card>
       <div className="mb-2 flex items-center gap-2">
-        <Sparkles size={15} className="text-brand-violet" />
+        <Symbol3D name="ki" size={26} />
         <span className="text-[13px] font-semibold">Bei {vehicleLabel}</span>
       </div>
 
@@ -51,7 +52,7 @@ export function GuideAdaptationView({
       {adapt.specialTools && adapt.specialTools.length > 0 && (
         <div className="mt-4">
           <p className="mb-2 flex items-center gap-1.5 text-[12.5px] font-semibold text-ink-faint">
-            <Wrench size={13} />
+            <Symbol3D name="werkzeug" size={24} />
             Zusätzlich nötig
           </p>
           <ul className="space-y-1.5">
@@ -82,7 +83,7 @@ export function GuideAdaptationView({
       {adapt.recommendWorkshop && (
         <div className="mt-4 rounded-[14px] border border-danger/30 bg-danger/6 p-3">
           <div className="mb-1 flex items-center gap-2 text-danger">
-            <ShieldAlert size={14} />
+            <Symbol3D name="werkstatt" size={26} />
             <span className="text-[12.5px] font-semibold">Rat: lieber in die Werkstatt</span>
           </div>
           <p className="text-[13px] leading-relaxed text-ink-muted">

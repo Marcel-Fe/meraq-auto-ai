@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Page } from '../../app/AppShell'
 import { Badge, Button, Card, Row, RowGroup, SectionTitle, cn } from '../../components/ui'
 import { AuraLine } from '../../components/AuraLine'
@@ -55,7 +55,7 @@ export default function WeekScreen() {
             <ChevronLeft size={20} />
           </button>
           <p className="tnum flex items-center gap-2 text-[14.5px] font-semibold" aria-live="polite">
-            <CalendarDays size={16} className="text-brand-teal" />
+            <Symbol3D name="kalender" size={28} />
             {offset === 0 ? 'Diese Woche' : `${short(report.start)} – ${short(report.lastDay)}`}
           </p>
           <button

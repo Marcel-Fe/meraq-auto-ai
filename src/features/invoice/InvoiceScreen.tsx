@@ -1,16 +1,7 @@
+import { Symbol3D } from '../../components/Symbol'
 import { useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import {
-  AlertTriangle,
-  Camera,
-  Check,
-  CheckCircle2,
-  FolderOpen,
-  HelpCircle,
-  Receipt,
-  RotateCcw,
-  Sparkles,
-} from 'lucide-react'
+import { Camera, Check, CheckCircle2, FolderOpen, RotateCcw } from 'lucide-react'
 import { Page, PageHeader } from '../../app/AppShell'
 import { Badge, Button, Card, EstimateNote, SectionTitle, Skeleton, cn } from '../../components/ui'
 import { findHotspotId, hotspotById } from '../../data/manual'
@@ -191,9 +182,7 @@ export default function InvoiceScreen() {
         {!result && !loading && (
           <Card className="border-brand-teal/30">
             <div className="flex items-start gap-3">
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px] bg-brand-teal/15 text-brand-teal">
-                <Receipt size={21} />
-              </span>
+              <Symbol3D name="beleg" size={44} />
               <div className="min-w-0 flex-1">
                 <p className="text-[14.5px] font-semibold">Rechnung einscannen</p>
                 <p className="mt-1 text-[12.5px] leading-relaxed text-ink-muted">
@@ -247,7 +236,7 @@ export default function InvoiceScreen() {
         {loading && (
           <div className="space-y-2.5">
             <p className="flex items-center gap-2 text-[13px] text-ink-muted">
-              <Sparkles size={15} className="text-brand-violet" />
+              <Symbol3D name="ki" size={26} />
               Die KI liest die Rechnung …
             </p>
             <Skeleton className="h-24 w-full" />
@@ -269,7 +258,7 @@ export default function InvoiceScreen() {
         {result && !result.readable && (
           <Card className="border-warn/30">
             <div className="mb-1.5 flex items-center gap-2 text-warn">
-              <AlertTriangle size={15} />
+              <Symbol3D name="warndreieck" size={26} />
               <span className="text-[13px] font-semibold">Der Beleg war nicht lesbar</span>
             </div>
             <p className="text-[13.5px] leading-relaxed text-ink-muted">
@@ -327,7 +316,7 @@ export default function InvoiceScreen() {
             {result.questions && result.questions.length > 0 && (
               <Card>
                 <div className="mb-2 flex items-center gap-2 text-brand-blue">
-                  <HelpCircle size={16} />
+                  <Symbol3D name="notiz" size={26} />
                   <p className="text-[13px] font-semibold text-ink">Das kannst Du die Werkstatt fragen</p>
                 </div>
                 <ul className="space-y-1.5">

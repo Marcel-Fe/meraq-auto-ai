@@ -1,4 +1,5 @@
-import { AlertTriangle, Wrench } from 'lucide-react'
+import { Symbol3D } from '../../components/Symbol'
+import { Wrench } from 'lucide-react'
 import { Badge, Card, EstimateNote } from '../../components/ui'
 import { partCostEstimate } from '../../lib/partCost'
 import { formatEur } from '../../lib/format'
@@ -30,7 +31,7 @@ export function PartExplanationView({
     return (
       <Card className="border-warn/30">
         <div className="mb-1.5 flex items-center gap-2 text-warn">
-          <AlertTriangle size={15} />
+          <Symbol3D name="warndreieck" size={26} />
           <span className="text-[13px] font-semibold">Gibt es an Deinem Fahrzeug nicht</span>
         </div>
         <p className="text-[13.5px] leading-relaxed text-ink-muted">
@@ -114,7 +115,7 @@ export function PartExplanationView({
       {part.safetyNote && (
         <Card className="border-danger/30">
           <div className="mb-1.5 flex items-center gap-2 text-danger">
-            <AlertTriangle size={15} />
+            <Symbol3D name="warndreieck" size={26} />
             <span className="text-[13px] font-semibold">Sicherheit</span>
           </div>
           <p className="text-[13.5px] leading-relaxed text-ink-muted">{part.safetyNote}</p>

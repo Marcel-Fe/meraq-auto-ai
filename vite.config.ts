@@ -43,6 +43,12 @@ export default defineConfig({
             urlPattern: /^https:\/\/api\.anthropic\.com\/.*/i,
             handler: 'NetworkOnly',
           },
+          {
+            // Typliste des KBA: nicht vorab laden (1,2 MB), einmal Nachgeschlagenes aber offline behalten
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.includes('/kba/'),
+            handler: 'StaleWhileRevalidate',
+            options: { cacheName: 'kba-typliste' },
+          },
         ],
       },
     }),

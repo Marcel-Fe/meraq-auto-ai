@@ -300,6 +300,14 @@ Erledigt ✅
     „Darauf achten“ (Maut, HU, Wartung, Wetter). Keine Mautpreise, sie wären schnell veraltet. Der verdrängte Reiseplan
     liegt fürs Rückgängig nur im Arbeitsspeicher (`lib/tripUndo.ts`), nie im Browser-Verlauf.
 
+30. **Zwei Nummern genügen** (31.12.2026; `lib/typeKeys.ts`, `features/vehicle/TypeFinder.tsx`, `public/kba/`): HSN und
+    TSN eintippen, Marke und Modell stehen im Formular. 61.294 Typen aus der freien KBA-Liste FZ 6 (1.1.2024), je Suche
+    wird höchstens eine Datei von 116 KB geladen. Getipptes wird nie still ersetzt; baut ein Werk denselben Typ für mehrere
+    Marken, fragt die App. Leistung, Hubraum und Kraftstoff fehlen in der freien Liste.
+
+31. **3D-Symbole überall** (31.12.2026): 17 neue Symbole für Fahrzeugdaten, Wartungsplan, Kosten, Einführung und Diagnose;
+    `lib/workSymbol.ts` wählt zu jeder Arbeit das passende. Eine abgelaufene HU trägt ein Warndreieck.
+
 ## Als Nächstes
 
 Ziele und Reihenfolge stehen in `../WUENSCHE_ALLTAGSBEGLEITER.md` (nicht im öffentlichen Repository).

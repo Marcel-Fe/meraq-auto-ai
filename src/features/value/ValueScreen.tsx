@@ -1,6 +1,7 @@
+import { Symbol3D } from '../../components/Symbol'
 import { useMemo, useState } from 'react'
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { Calculator, Info, ShieldCheck, TrendingDown, TrendingUp } from 'lucide-react'
+import { Info, TrendingDown, TrendingUp } from 'lucide-react'
 import { Page, PageHeader } from '../../app/AppShell'
 import { Badge, Card, EstimateNote, SectionTitle, Segmented, cn } from '../../components/ui'
 import {
@@ -189,9 +190,7 @@ export default function ValueScreen() {
           <SectionTitle title="Deine Preisuntergrenze" />
           <Card>
             <div className="flex items-start gap-3">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-ok/15 text-ok">
-                <ShieldCheck size={19} />
-              </span>
+              <Symbol3D name="schild" size={44} />
               <div className="min-w-0">
                 <p className="text-[12px] text-ink-faint">Darunter gibst Du es unter Wert weg</p>
                 <p className="tnum mt-0.5 text-[30px] leading-none font-bold text-ok">
@@ -310,7 +309,7 @@ export default function ValueScreen() {
           <Card>
             <div className="mb-3 flex items-center justify-between border-b border-white/8 pb-3">
               <span className="flex items-center gap-2 text-[13px] text-ink-muted">
-                <Calculator size={15} />
+                <Symbol3D name="rechner" size={26} />
                 Neupreis (Basis)
               </span>
               <span className="tnum text-[14px] font-semibold">{formatEur(valuation.basePriceNew)}</span>

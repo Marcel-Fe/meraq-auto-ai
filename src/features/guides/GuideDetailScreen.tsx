@@ -1,17 +1,7 @@
+import { Symbol3D } from '../../components/Symbol'
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import {
-  Box,
-  Check,
-  CheckCircle2,
-  ChevronRight,
-  Clock,
-  Package,
-  RotateCcw,
-  ShieldAlert,
-  Sparkles,
-  Wrench,
-} from 'lucide-react'
+import { Check, CheckCircle2, ChevronRight, Clock, RotateCcw, Sparkles } from 'lucide-react'
 import { Page, PageHeader } from '../../app/AppShell'
 import { Badge, Button, Card, ProgressBar, SectionTitle, cn } from '../../components/ui'
 import { GUIDES } from '../../data/guides'
@@ -166,7 +156,7 @@ export default function GuideDetailScreen() {
         {guide.safety && (
           <Card className="border-warn/30 bg-warn/6">
             <div className="flex items-start gap-3">
-              <ShieldAlert size={19} className="mt-0.5 shrink-0 text-warn" />
+              <Symbol3D name="warndreieck" size={36} />
               <div>
                 <p className="text-[13.5px] font-semibold text-warn">Sicherheit zuerst</p>
                 <p className="mt-1 text-[12.5px] leading-relaxed text-ink-muted">
@@ -189,7 +179,7 @@ export default function GuideDetailScreen() {
         <div className="grid grid-cols-1 gap-2.5">
           <Card>
             <div className="mb-2 flex items-center gap-2 text-brand-teal">
-              <Wrench size={16} />
+              <Symbol3D name="werkzeug" size={28} />
               <p className="text-[13px] font-semibold text-ink">Werkzeug</p>
             </div>
             <ul className="space-y-1">
@@ -205,7 +195,7 @@ export default function GuideDetailScreen() {
           {guide.parts.length > 0 && (
             <Card>
               <div className="mb-2 flex items-center gap-2 text-brand-violet">
-                <Package size={16} />
+                <Symbol3D name="paket" size={28} />
                 <p className="text-[13px] font-semibold text-ink">Material</p>
               </div>
               <ul className="space-y-1">
@@ -230,9 +220,7 @@ export default function GuideDetailScreen() {
           <Link to={`/manual?teil=${hotspotId}`}>
             <Card className="border-brand-blue/25 transition active:scale-[.99]">
               <div className="flex items-center gap-3">
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px] bg-brand-blue/15 text-brand-blue">
-                  <Box size={20} />
-                </span>
+                <Symbol3D name="modell-3d" size={44} />
                 <span className="min-w-0 flex-1">
                   <span className="block text-[14.5px] font-semibold">Wo sitzt das am Fahrzeug?</span>
                   <span className="block text-[12.5px] text-ink-muted">

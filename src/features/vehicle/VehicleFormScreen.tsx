@@ -1,6 +1,7 @@
+import { Symbol3D } from '../../components/Symbol'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { AlertTriangle, Info, ScanLine, Save, Sparkles } from 'lucide-react'
+import { AlertTriangle, Info, Save, Sparkles } from 'lucide-react'
 import { Page, PageHeader } from '../../app/AppShell'
 import { Button, Card, Field, Input, SectionTitle, Segmented, Select, cn } from '../../components/ui'
 import { brandsFor } from '../../data/brands'
@@ -9,6 +10,8 @@ import { vehicleProfile } from '../../lib/vehicleProfile'
 import { fileToDataUrl } from '../../lib/fileStore'
 import { decodeVin } from '../../lib/vin'
 import { cleanHsn, cleanTsn } from '../../lib/partRequest'
+import type { TypeMatch } from '../../lib/typeKeys'
+import { TypeFinder } from './TypeFinder'
 import { formatEur } from '../../lib/format'
 import { askAiStructured, describeAiError, hasApiKey, userMessage } from '../../lib/ai/client'
 import { SYSTEM_REGISTRATION } from '../../lib/ai/prompts'
@@ -172,6 +175,24 @@ export default function VehicleFormScreen() {
     return () => clearTimeout(timer)
   }, [wantsHsn])
 
+  // Was die Schlüsselnummer zuletzt eingetragen hat. Nur das darf sie ersetzen, nie Getipptes
+  const byKey = useRef({ make: '', model: '' })
+  const applyType = (match: TypeMatch, model = match.models[0] ?? '', force = false) => {
+    const last = byKey.current
+    const next = { make: match.make ?? '', model }
+    byKey.current = next
+    setForm((f) => {
+      const untouched = (f.make === '' || f.make === last.make) && (f.model === '' || f.model === last.model)
+      if (!force && !untouched) return f
+      return {
+        ...f,
+        make: next.make || (force ? f.make : ''),
+        model: next.model || (force ? f.model : ''),
+        kind: match.kind && f.kind === 'car' ? match.kind : f.kind,
+      }
+    })
+  }
+
   const scanRef = useRef<HTMLInputElement>(null)
   const [scanning, setScanning] = useState(false)
   const [scanError, setScanError] = useState('')
@@ -293,9 +314,7 @@ export default function VehicleFormScreen() {
       <div className="anim-fade-up space-y-6">
         <Card>
           <div className="flex items-start gap-3">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-violet/15 text-brand-violet">
-              <ScanLine size={19} />
-            </span>
+            <Symbol3D name="formular" size={44} />
             <div className="min-w-0 flex-1">
               <p className="text-[14px] font-semibold">Fahrzeugschein abfotografieren</p>
               <p className="mt-1 text-[12.5px] leading-relaxed text-ink-muted">
@@ -355,6 +374,19 @@ export default function VehicleFormScreen() {
             )}
           </Card>
         )}
+
+        <div ref={hsnRef}>
+          <TypeFinder
+            hsn={form.hsn ?? ''}
+            tsn={form.tsn ?? ''}
+            make={form.make}
+            model={form.model}
+            unsure={{ hsn: scanned?.uncertain.includes('hsn'), tsn: scanned?.uncertain.includes('tsn') }}
+            onHsn={(v) => set('hsn', v)}
+            onTsn={(v) => set('tsn', v)}
+            onApply={applyType}
+          />
+        </div>
 
         <section>
           <SectionTitle title="Fahrzeugart" />
@@ -550,26 +582,6 @@ export default function VehicleFormScreen() {
                 )}
               </div>
             )}
-            <div ref={hsnRef} className="grid grid-cols-2 gap-3">
-              <Field label="HSN (Hersteller)" hint={hintFor('hsn', 'Feld 2.1, vier Ziffern (alter Schein: zu 2)')}>
-                <Input
-                  inputMode="numeric"
-                  value={form.hsn ?? ''}
-                  onChange={(e) => set('hsn', cleanHsn(e.target.value))}
-                  placeholder="0603"
-                  className="font-mono"
-                />
-              </Field>
-              <Field label="TSN (Typ)" hint={hintFor('tsn', 'Feld 2.2, erste drei Stellen (alter Schein: zu 3)')}>
-                <Input
-                  value={form.tsn ?? ''}
-                  onChange={(e) => set('tsn', cleanTsn(e.target.value))}
-                  placeholder="ABC"
-                  autoCapitalize="characters"
-                  className="font-mono"
-                />
-              </Field>
-            </div>
             <Field label="Kennzeichen" hint={hintFor('plate')}>
               <Input
                 value={form.plate ?? ''}

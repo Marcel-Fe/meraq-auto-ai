@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ChevronRight, Navigation, Phone } from 'lucide-react'
+import { ChevronRight, Navigation } from 'lucide-react'
 import { Symbol3D, type SymbolName } from '../../components/Symbol'
 import { Page } from '../../app/AppShell'
 import { RouteMap } from '../../components/RouteMap'
@@ -130,7 +130,7 @@ export default function RouteScreen() {
               aria-label="Pannenhilfe anrufen"
               className="grid h-12 w-12 shrink-0 place-items-center rounded-[14px] bg-brand-teal/25 text-brand-teal"
             >
-              <Phone size={21} />
+              <Symbol3D name="telefon" size={36} />
             </a>
           )}
         </div>

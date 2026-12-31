@@ -113,9 +113,7 @@ export default function WorkshopsScreen() {
       <div className="anim-fade-up space-y-5">
         <Card>
           <div className="flex items-start gap-3">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-blue/15 text-brand-blue">
-              <Navigation size={19} />
-            </span>
+            <Symbol3D name="standort" size={44} />
             <div className="min-w-0 flex-1">
               <p className="text-[14px] font-semibold">
                 {results ? 'Betriebe in Deiner Nähe' : 'Standort freigeben'}

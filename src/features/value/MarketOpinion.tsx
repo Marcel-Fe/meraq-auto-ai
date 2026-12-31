@@ -1,6 +1,7 @@
+import { Symbol3D } from '../../components/Symbol'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Clock, Minus, Plus, Sparkles, Store, TrendingUp } from 'lucide-react'
+import { Clock, Minus, Plus, Store, TrendingUp } from 'lucide-react'
 import { Badge, Button, Card, EstimateNote } from '../../components/ui'
 import { describeAiError, hasApiKey } from '../../lib/ai/client'
 import { askMarketValue, cachedOpinion, compareToOwn } from '../../lib/marketValue'
@@ -64,9 +65,7 @@ export default function MarketOpinionSection({
   return (
     <Card>
       <div className="flex items-start gap-3">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-violet/15 text-brand-violet">
-          <Sparkles size={19} />
-        </span>
+        <Symbol3D name="ki" size={44} />
         <div className="min-w-0">
           <p className="text-[14px] font-semibold">Zweite Meinung zum Preis</p>
           <p className="mt-0.5 text-[11.5px] leading-snug text-ink-faint">

@@ -1,6 +1,7 @@
+import { Symbol3D } from '../../components/Symbol'
 import { Suspense, lazy, useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { Box, ChevronRight, Crosshair, Info, Layers, Plus, Search, Sparkles } from 'lucide-react'
+import { Box, ChevronRight, Info, Layers, Plus, Search, Sparkles } from 'lucide-react'
 import { Page, PageHeader } from '../../app/AppShell'
 import { Badge, Button, Card, EstimateNote, Input, Segmented, Sheet, Skeleton } from '../../components/ui'
 import { Markdown } from '../../components/Markdown'
@@ -176,9 +177,7 @@ export default function ManualScreen() {
         <Link to="/part-finder">
           <Card className="border-brand-teal/30 transition active:scale-[.99]">
             <div className="flex items-center gap-3">
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px] bg-brand-teal/15 text-brand-teal">
-                <Crosshair size={21} />
-              </span>
+              <Symbol3D name="kamera" size={44} />
               <span className="min-w-0 flex-1">
                 <span className="block text-[14.5px] font-semibold">Teil im eigenen Foto finden</span>
                 <span className="block text-[12.5px] text-ink-muted">
@@ -232,9 +231,7 @@ export default function ManualScreen() {
                 onClick={searchWithAi}
                 className="flex w-full items-center gap-3 rounded-[15px] border border-brand-violet/30 bg-brand-violet/10 px-4 py-3 text-left transition active:scale-[.99]"
               >
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand-violet/20 text-brand-violet">
-                  <Sparkles size={17} />
-                </span>
+                <Symbol3D name="ki" size={40} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[14px] font-semibold">
                     „{term}“ von der KI erklären lassen

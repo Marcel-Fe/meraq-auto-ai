@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Calendar, Camera, Check, Copy, Cog, Fuel, Palette, Pencil, Plus, ShieldCheck, Trash2, Zap } from 'lucide-react'
+import { Camera, Check, Copy, Pencil, Plus, Trash2 } from 'lucide-react'
 import { Symbol3D } from '../../components/Symbol'
 import { Page, PageHeader } from '../../app/AppShell'
 import {
@@ -16,7 +16,7 @@ import {
 } from '../../components/ui'
 import { VehicleImage, VehicleImageCredit } from '../../components/VehicleCard'
 import { useActiveVehicle, useAppStore } from '../../store/useAppStore'
-import { formatDate, formatKm, formatRelative } from '../../lib/format'
+import { formatDate, formatKm, formatRelative, todayIso } from '../../lib/format'
 import { fileToDataUrl } from '../../lib/fileStore'
 
 export default function VehicleScreen() {
@@ -65,13 +65,13 @@ export default function VehicleScreen() {
 
   const specs = [
     { icon: <Symbol3D name="tacho" size={32} />, label: 'Kilometerstand', value: formatKm(vehicle.mileage), onClick: () => { setNewMileage(String(vehicle.mileage)); setMileageOpen(true) } },
-    { icon: <Calendar size={17} />, label: 'Erstzulassung', value: formatDate(vehicle.firstRegistration) },
-    { icon: <ShieldCheck size={17} />, label: 'HU fällig', value: vehicle.huDue ? `${formatDate(vehicle.huDue)} · ${formatRelative(vehicle.huDue)}` : '—' },
-    { icon: <Fuel size={17} />, label: 'Kraftstoff', value: vehicle.fuel },
-    { icon: <Cog size={17} />, label: 'Getriebe', value: vehicle.transmission },
-    { icon: <Zap size={17} />, label: 'Leistung', value: `${vehicle.powerKw} kW (${Math.round(vehicle.powerKw * 1.36)} PS)` },
+    { icon: <Symbol3D name="kalender" size={32} />, label: 'Erstzulassung', value: formatDate(vehicle.firstRegistration) },
+    { icon: <Symbol3D name={vehicle.huDue && vehicle.huDue.slice(0, 10) < todayIso().slice(0, 10) ? 'warndreieck' : 'schild'} size={32} />, label: 'HU fällig', value: vehicle.huDue ? `${formatDate(vehicle.huDue)} · ${formatRelative(vehicle.huDue)}` : '—' },
+    { icon: <Symbol3D name={vehicle.fuel === 'Elektro' ? 'laden' : 'tanken'} size={32} />, label: 'Kraftstoff', value: vehicle.fuel },
+    { icon: <Symbol3D name="getriebe" size={32} />, label: 'Getriebe', value: vehicle.transmission },
+    { icon: <Symbol3D name={vehicle.fuel === 'Elektro' ? 'strom' : 'motor'} size={32} />, label: 'Leistung', value: `${vehicle.powerKw} kW (${Math.round(vehicle.powerKw * 1.36)} PS)` },
     { icon: <Symbol3D name="auto" size={32} />, label: 'Karosserie', value: vehicle.bodyType || '—' },
-    { icon: <Palette size={17} />, label: 'Farbe', value: vehicle.color || '—' },
+    { icon: <Symbol3D name="farbe" size={32} />, label: 'Farbe', value: vehicle.color || '—' },
   ]
 
   return (
@@ -185,7 +185,7 @@ export default function VehicleScreen() {
           >
             km eintragen
           </Button>
-          <Button variant="outline" onClick={() => navigate(`/vehicle/${vehicle.id}/edit`)} icon={<Pencil size={16} />}>
+          <Button variant="outline" onClick={() => navigate(`/vehicle/${vehicle.id}/edit`)} icon={<Symbol3D name="stift" size={32} />}>
             Bearbeiten
           </Button>
         </div>
@@ -219,7 +219,7 @@ export default function VehicleScreen() {
               />
             )}
             <Row
-              icon={<Plus size={17} />}
+              icon={<Symbol3D name="fahrzeug-neu" size={32} />}
               title="Weiteres Fahrzeug anlegen"
               to="/vehicle/new"
             />

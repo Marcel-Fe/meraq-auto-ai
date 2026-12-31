@@ -1,4 +1,5 @@
-import { AlertTriangle, CheckCircle2, CircleDashed, Handshake } from 'lucide-react'
+import { Symbol3D } from '../../components/Symbol'
+import { AlertTriangle, CheckCircle2, CircleDashed } from 'lucide-react'
 import { Card, EstimateNote, SectionTitle } from '../../components/ui'
 import { formatEur } from '../../lib/format'
 import type { SellingPoint, SellingPointKind } from '../../lib/sellingPrice'
@@ -53,9 +54,7 @@ export default function SellingCheck({
 
       <Card className="mb-3">
         <div className="flex items-start gap-3">
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-teal/15 text-brand-teal">
-            <Handshake size={19} />
-          </span>
+          <Symbol3D name="verkaufen" size={44} />
           <div className="min-w-0">
             <p className="text-[12px] text-ink-faint">Der eine Satz für den Termin</p>
             <p className="tnum mt-0.5 text-[20px] leading-tight font-bold">

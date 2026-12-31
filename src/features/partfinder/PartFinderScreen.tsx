@@ -1,17 +1,7 @@
+import { Symbol3D } from '../../components/Symbol'
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import {
-  Bookmark,
-  BookmarkCheck,
-  Camera,
-  Crosshair,
-  ImagePlus,
-  Info,
-  RotateCcw,
-  Search,
-  Sparkles,
-  Trash2,
-} from 'lucide-react'
+import { Bookmark, BookmarkCheck, Camera, ImagePlus, Info, RotateCcw, Search, Sparkles, Trash2 } from 'lucide-react'
 import { Page, PageHeader } from '../../app/AppShell'
 import {
   Badge,
@@ -236,9 +226,7 @@ export default function PartFinderScreen() {
         {!image ? (
           <>
             <Card className="text-center">
-              <span className="mx-auto mb-3 grid h-16 w-16 place-items-center rounded-3xl bg-brand-teal/15 text-brand-teal">
-                <Crosshair size={30} />
-              </span>
+              <Symbol3D name="kamera" size={72} className="mx-auto mb-3" />
               <h2 className="text-[17px] font-semibold">Wo sitzt welches Teil?</h2>
               <p className="mx-auto mt-2 max-w-[34ch] text-[13px] leading-relaxed text-ink-muted">
                 Mach ein Foto von Deinem geöffneten Motorraum, dem Fußraum oder dem Radkasten.
@@ -343,7 +331,7 @@ export default function PartFinderScreen() {
                 {loading && (
                   <div className="absolute inset-0 grid place-items-center bg-black/60 backdrop-blur-sm">
                     <div className="flex flex-col items-center gap-3">
-                      <Sparkles size={30} className="animate-pulse text-brand-violet" />
+                      <Symbol3D name="ki" size={56} className="animate-pulse" />
                       <p className="text-[13.5px] font-medium">Bauteile werden erkannt…</p>
                     </div>
                   </div>

@@ -1,6 +1,7 @@
+import { Symbol3D } from '../../components/Symbol'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Calculator, FileSpreadsheet, MapPin, Search, Wrench } from 'lucide-react'
+import { FileSpreadsheet, MapPin, Search } from 'lucide-react'
 import { Page, PageHeader } from '../../app/AppShell'
 import { Button, Card, EstimateNote, Input, SectionTitle, Segmented, Sheet } from '../../components/ui'
 import { HOURLY_RATES, repairJobsFor } from '../../data/parts'
@@ -52,7 +53,7 @@ export default function RepairCostScreen() {
       <div className="anim-fade-up space-y-5">
         <Card>
           <div className="mb-3 flex items-center gap-2">
-            <Calculator size={17} className="text-brand-teal" />
+            <Symbol3D name="rechner" size={32} />
             <p className="text-[14px] font-semibold">Stundensatz der Werkstatt</p>
           </div>
           <Segmented
@@ -177,7 +178,7 @@ export default function RepairCostScreen() {
 
                   <Card>
                     <div className="flex items-start gap-2.5">
-                      <Wrench size={17} className="mt-0.5 shrink-0 text-brand-teal" />
+                      <Symbol3D name="werkzeug" size={32} />
                       <p className="text-[12.5px] leading-relaxed text-ink-muted">
                         Die Spanne kommt von der Teilequalität: der untere Wert entspricht guten
                         Aftermarket-Teilen, der obere Originalteilen vom Hersteller. Bei

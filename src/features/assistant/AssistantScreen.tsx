@@ -1,17 +1,7 @@
+import { Symbol3D } from '../../components/Symbol'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import {
-  AlertCircle,
-  ArrowUp,
-  History,
-  ImagePlus,
-  KeyRound,
-  MessageSquarePlus,
-  Sparkles,
-  Square,
-  Trash2,
-  X,
-} from 'lucide-react'
+import { AlertCircle, ArrowUp, History, ImagePlus, MessageSquarePlus, Square, Trash2, X } from 'lucide-react'
 import { PageHeader, Page } from '../../app/AppShell'
 import { Button, Card, Sheet, cn } from '../../components/ui'
 import { UndoBar } from '../../components/UndoBar'
@@ -155,9 +145,7 @@ export default function AssistantScreen() {
       {!keySet && (
         <Card className="mb-4 border-brand-blue/30">
           <div className="flex items-start gap-3">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-blue/15 text-brand-blue">
-              <KeyRound size={19} />
-            </span>
+            <Symbol3D name="schluessel" size={44} />
             <div className="min-w-0 flex-1">
               <p className="text-[14.5px] font-semibold">Assistent noch nicht aktiviert</p>
               <p className="mt-1 text-[12.5px] leading-relaxed text-ink-muted">
@@ -176,9 +164,7 @@ export default function AssistantScreen() {
         <div className="anim-fade-up">
           <Card className="glass-strong mb-5">
             <div className="flex items-center gap-3">
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-brand-violet/18 text-brand-violet">
-                <Sparkles size={21} />
-              </span>
+              <Symbol3D name="ki" size={44} />
               <div>
                 <p className="text-[15px] font-semibold">Hallo! 👋</p>
                 <p className="text-[12.5px] text-ink-muted">

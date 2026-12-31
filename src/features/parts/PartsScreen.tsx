@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Box, ChevronRight, Info, Search, Sparkles } from 'lucide-react'
+import { ChevronRight, Info, Search, Sparkles } from 'lucide-react'
 import { Symbol3D } from '../../components/Symbol'
 import { Page, PageHeader } from '../../app/AppShell'
 import {
@@ -229,9 +229,7 @@ export default function PartsScreen() {
                   to={`/manual?teil=${spotId}`}
                   className="glass flex items-center gap-3 rounded-[15px] px-4 py-3 transition active:scale-[.99]"
                 >
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand-teal/15 text-brand-teal">
-                    <Box size={17} />
-                  </span>
+                  <Symbol3D name="modell-3d" size={40} />
                   <span className="min-w-0 flex-1">
                     <span className="block text-[14px] font-medium">Wo sitzt das Teil?</span>
                     <span className="block text-[12px] text-ink-muted">Im Modell zeigen</span>
@@ -248,7 +246,7 @@ export default function PartsScreen() {
             {lookup ? (
               <Card>
                 <div className="mb-2 flex items-center gap-2">
-                  <Sparkles size={15} className="text-brand-violet" />
+                  <Symbol3D name="ki" size={26} />
                   <span className="text-[12.5px] font-semibold">
                     Passendes Teil für {vehicle.make} {vehicle.model}
                   </span>

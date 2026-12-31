@@ -1,17 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import {
-  AlertTriangle,
-  CheckCircle2,
-  ChevronRight,
-  ExternalLink,
-  Eye,
-  EyeOff,
-  KeyRound,
-  RotateCcw,
-  ShieldCheck,
-  Sparkles,
-} from 'lucide-react'
+import { AlertTriangle, CheckCircle2, ChevronRight, ExternalLink, Eye, EyeOff, KeyRound, RotateCcw } from 'lucide-react'
 import { Symbol3D } from '../../components/Symbol'
 import { SERVICES_TEXT } from '../../data/services'
 import { Page, PageHeader } from '../../app/AppShell'
@@ -96,9 +85,7 @@ export default function SettingsScreen() {
           <SectionTitle title="KI-Assistent" />
           <Card>
             <div className="mb-4 flex items-start gap-3">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-violet/15 text-brand-violet">
-                <Sparkles size={19} />
-              </span>
+              <Symbol3D name="ki" size={44} />
               <p className="text-[12.5px] leading-relaxed text-ink-muted">
                 Der Assistent läuft mit Deinem eigenen Schlüssel. Er wird nur in diesem Browser
                 gespeichert und geht direkt an den Anbieter – MERAQ hat keinen Server, der ihn
@@ -324,7 +311,7 @@ export default function SettingsScreen() {
           <SectionTitle title="Daten" />
           <Card className="space-y-3">
             <div className="flex items-start gap-3">
-              <ShieldCheck size={19} className="mt-0.5 shrink-0 text-ok" />
+              <Symbol3D name="schild" size={40} />
               <p className="text-[12.5px] leading-relaxed text-ink-muted">
                 Fahrzeugdaten, Dokumente und Unterhaltungen sind nur in diesem Browser gespeichert.
                 Es gibt keinen MERAQ-Server und kein Konto. {SERVICES_TEXT} Löschst Du die Browserdaten, ist alles weg.

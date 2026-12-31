@@ -1,4 +1,4 @@
-import { ShieldAlert } from 'lucide-react'
+import { Symbol3D } from '../../components/Symbol'
 import { Card, EstimateNote } from '../../components/ui'
 import { formatEur } from '../../lib/format'
 import type { GuideCostComparison } from '../../lib/guideCost'
@@ -66,7 +66,7 @@ export function GuideCostCompare({
       {safety && (
         <div className="mt-3 rounded-[14px] border border-warn/30 bg-warn/6 p-3">
           <div className="mb-1 flex items-center gap-2 text-warn">
-            <ShieldAlert size={14} />
+            <Symbol3D name="werkstatt" size={26} />
             <span className="text-[12.5px] font-semibold">Geld ist hier nicht das Argument</span>
           </div>
           <p className="text-[13px] leading-relaxed text-ink-muted">

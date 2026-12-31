@@ -39,6 +39,7 @@ Route in [src/app/App.tsx](src/app/App.tsx) ergänzen, in `scripts/smoke-test.mj
 - Kacheln, Listen und Hinweise bekommen ein 3D-Symbol: `<Symbol3D name="tanken" />` aus `components/Symbol.tsx`
   (Dateien in `src/assets/symbols/`, glänzend, türkis-violetter Lichtsaum). `lucide-react` nur noch für kleine
   Bedienzeichen wie Pfeil, Schließen, Suchen. E-Auto: `laden` statt `tanken`.
+  Zu Arbeiten und Bauteilen wählt `workSymbol()` ([src/lib/workSymbol.ts](src/lib/workSymbol.ts)) das passende.
 - Wiederverwendbare Bausteine kommen aus `components/ui` — keine Einzelanfertigungen,
   wenn `Card`, `Row`, `Badge`, `Sheet` oder `Segmented` passen.
 
@@ -63,6 +64,8 @@ Route in [src/app/App.tsx](src/app/App.tsx) ergänzen, in `scripts/smoke-test.mj
   Freibetrag 95 (ab 2014), 110 (ab 2012) bzw. 120 g/km. Vor dem 01.07.2009 zählt die
   Schadstoffklasse — die erfasst die App nicht, dort kommt ein Hinweis statt einer Zahl.
   Änderungen an `calculateTax()` immer mit `npm run test:calc` belegen.
+- Marke und Modell zu HSN/TSN kommen nur aus `public/kba/` (KBA, FZ 6, dl-de/by-2-0, Quelle bleibt sichtbar). Neue Ausgabe:
+  `scripts/build-type-keys.py`. Die KBA-Hefte SV 4 mit Leistung und Hubraum sind **nicht** frei – nie übernehmen.
 - Keine echten Firmennamen, Bewertungen oder Öffnungszeiten erfinden.
 - Bei sicherheitsrelevanten Themen (Bremsen, Lenkung, Airbag, Reifen) immer zur Werkstatt raten —
   das gilt im UI-Text und in den KI-Prompts. Neue Probleme in `data/symptoms.ts` bekommen dafür `safety: true`.
@@ -138,6 +141,7 @@ npm run test:week       # Tankbuch, Tank-Berater, Wochenbericht, Reisekosten, Qu
 npm run test:live       # Antworten von Wetter, Strecke und Ortssuche prüfen, reine Logik
 npm run test:backup     # Sicherungsdatei: vollständig, ohne Schlüssel, verträgt Kaputtes, reine Logik
 npm run test:partrequest # Händler-Anfrage: vollständig und ohne private Angaben, reine Logik
+npm run test:typekeys   # HSN/TSN in der KBA-Liste nachschlagen, ganze Liste, reine Logik
 npm run test:receipt    # Beleg-Scan: richtig einsortiert, Unsinn fällt durch, reine Logik
 npm run test:trip       # Stopps, Hinweise, Umgebung und Spritpreise, reine Logik
 npm run test:mechanic   # Mechaniker nennt nur, was das Fahrzeug hat, reine Logik
@@ -155,6 +159,7 @@ npm run test:historyui  # Eintragen bis fertiges PDF über die Oberfläche
 npm run test:weekui     # Tankbuch, Tank-Berater, Woche, Reisen, Quiz und Übernahme alter Daten
 npm run test:backupui   # Umzug auf ein neues Gerät samt Fotos und Rückgängig
 npm run test:partrequestui # vom Teil zur fertigen Anfrage samt HSN/TSN
+npm run test:typekeysui # zwei Nummern eintippen, Marke und Modell stehen im Formular
 npm run test:receiptui  # mehrere Belege scannen, ablegen und zurücknehmen, KI abgefangen
 npm run test:tripui     # vom Ziel zum fertigen Plan samt Spritpreisen, Dienste abgefangen
 npm run test:mechanicui # vom Problem zum leuchtenden Bauteil
@@ -168,7 +173,7 @@ Nach Änderungen an den Bauteilen oder ihren Suchbegriffen zusätzlich
 Foto jedes Bauteil bekäme. Es gehört bewusst nicht in `verify`: Der Dienst ist ein
 Gemeinschaftsangebot und weist zu schnelle Folgen ab.
 
-`test:historyui`, `test:weekui`, `test:receiptui` und `test:tripui` laufen mit `BROWSER=msedge` oder `BROWSER=webkit` auch in Edge und
+`test:historyui`, `test:weekui`, `test:typekeysui`, `test:receiptui` und `test:tripui` laufen mit `BROWSER=msedge` oder `BROWSER=webkit` auch in Edge und
 der Safari-Technik. Ist der PC ausgelastet, schlagen Oberflächentests durch Wartezeiten fehl:
 erst einzeln wiederholen, dann nach einem Fehler suchen.
 

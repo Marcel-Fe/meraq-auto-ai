@@ -1,17 +1,8 @@
+import { Symbol3D } from '../../components/Symbol'
+import { workSymbol } from '../../lib/workSymbol'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import {
-  AlertCircle,
-  Box,
-  CheckCircle2,
-  ChevronRight,
-  Info,
-  Plus,
-  Search,
-  Sparkles,
-  Trash2,
-  TriangleAlert,
-} from 'lucide-react'
+import { AlertCircle, CheckCircle2, ChevronRight, Info, Plus, Search, Trash2 } from 'lucide-react'
 import { Page, PageHeader } from '../../app/AppShell'
 import {
   Badge,
@@ -158,7 +149,7 @@ export default function DiagnosisScreen() {
             {allClear ? (
               <CheckCircle2 size={19} className="text-ok" />
             ) : (
-              <TriangleAlert size={19} className="text-warn" />
+              <Symbol3D name="warndreieck" size={28} />
             )}
             <p className="text-[15px] font-semibold">
               {allClear ? 'Alles in Ordnung' : 'Offene Fehlercodes'}
@@ -191,6 +182,7 @@ export default function DiagnosisScreen() {
             {systemStatus.map((s) => (
               <Row
                 key={s.name}
+                icon={<Symbol3D name={workSymbol(s.name, 'diagnose')} size={32} />}
                 title={s.name}
                 right={<Badge tone={s.ok ? 'ok' : 'warn'}>{s.ok ? 'OK' : 'Fehler'}</Badge>}
               />
@@ -221,7 +213,7 @@ export default function DiagnosisScreen() {
                       d.severity === 'critical' ? (
                         <AlertCircle size={17} className="text-danger" />
                       ) : d.severity === 'warn' ? (
-                        <TriangleAlert size={17} className="text-warn" />
+                        <Symbol3D name="warndreieck" size={32} />
                       ) : (
                         <CheckCircle2 size={17} className="text-ok" />
                       )
@@ -351,9 +343,7 @@ export default function DiagnosisScreen() {
                   to={`/manual?teil=${spotId}`}
                   className="glass flex items-center gap-3 rounded-[15px] px-4 py-3 transition active:scale-[.99]"
                 >
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand-teal/15 text-brand-teal">
-                    <Box size={17} />
-                  </span>
+                  <Symbol3D name="modell-3d" size={40} />
                   <span className="min-w-0 flex-1">
                     <span className="block text-[14px] font-medium">Wo sitzt das am Fahrzeug?</span>
                     <span className="block text-[12px] text-ink-muted">Im Modell zeigen</span>
@@ -377,7 +367,7 @@ export default function DiagnosisScreen() {
 
             <div>
               <div className="mb-2 flex items-center gap-2">
-                <Sparkles size={16} className="text-brand-violet" />
+                <Symbol3D name="ki" size={26} />
                 <p className="text-[13px] font-semibold">KI-Erklärung</p>
               </div>
               <Card>

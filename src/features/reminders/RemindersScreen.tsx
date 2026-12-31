@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CalendarPlus, FileText, ShieldCheck, Wrench } from 'lucide-react'
-import { Symbol3D } from '../../components/Symbol'
+import { CalendarPlus } from 'lucide-react'
+import { Symbol3D, type SymbolName } from '../../components/Symbol'
+import { workSymbol } from '../../lib/workSymbol'
 import { Page, PageHeader } from '../../app/AppShell'
 import {
   Badge,
@@ -21,10 +22,10 @@ import {
 import { buildIcs, collectReminders, type Reminder, type ReminderKind } from '../../lib/reminders'
 import { formatDate, formatRelative } from '../../lib/format'
 
-const ICONS: Record<ReminderKind, typeof Wrench> = {
-  hu: ShieldCheck,
-  maintenance: Wrench,
-  document: FileText,
+const ICONS: Record<ReminderKind, SymbolName> = {
+  hu: 'schild',
+  maintenance: 'wartung',
+  document: 'dokumente',
 }
 
 export default function RemindersScreen() {
@@ -76,9 +77,7 @@ export default function RemindersScreen() {
           <>
             <Card>
               <div className="flex items-start gap-3">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-teal/15 text-brand-teal">
-                  <CalendarPlus size={19} />
-                </span>
+                <Symbol3D name="kalender" size={44} />
                 <div className="min-w-0 flex-1">
                   <p className="text-[14px] font-semibold">In Deinen Kalender legen</p>
                   <p className="mt-1 text-[12.5px] leading-relaxed text-ink-muted">
@@ -142,11 +141,10 @@ export default function RemindersScreen() {
 }
 
 function ReminderRow({ reminder }: { reminder: Reminder }) {
-  const Icon = ICONS[reminder.kind]
   const days = Math.round((new Date(reminder.date).getTime() - Date.now()) / 86_400_000)
   return (
     <Row
-      icon={<Icon size={17} />}
+      icon={<Symbol3D name={reminder.kind === 'hu' && reminder.overdue ? 'warndreieck' : reminder.kind === 'maintenance' ? workSymbol(reminder.title, 'wartung') : ICONS[reminder.kind]} size={32} />}
       title={reminder.title}
       subtitle={`${formatDate(reminder.date)} · ${formatRelative(reminder.date)}`}
       right={

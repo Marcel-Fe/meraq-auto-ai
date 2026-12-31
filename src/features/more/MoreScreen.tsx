@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { CircleHelp, HelpCircle, Infinity as InfinityIcon } from 'lucide-react'
+import { CircleHelp } from 'lucide-react'
 import { HomeHeader, Page } from '../../app/AppShell'
 import { Card, EstimateNote, Row, RowGroup, SectionTitle, Sheet } from '../../components/ui'
 import { Symbol3D } from '../../components/Symbol'
@@ -245,10 +245,10 @@ export default function MoreScreen() {
         <section>
           <SectionTitle title="App" />
           <RowGroup>
-            <Row icon={<InfinityIcon size={17} />} title="MERAQ Welt" subtitle="Auto, Familie und Tiere" to="/ecosystem" />
+            <Row icon={<Symbol3D name="ki" size={32} />} title="MERAQ Welt" subtitle="Auto, Familie und Tiere" to="/ecosystem" />
             <Row icon={<Symbol3D name="einstellungen" size={32} />} title="Einstellungen" to="/settings" />
             <Row icon={<Symbol3D name="schild" size={32} />} title="Datenschutz" onClick={() => setTopic('privacy')} />
-            <Row icon={<HelpCircle size={17} />} title="Hilfe & Kontakt" onClick={() => setTopic('help')} />
+            <Row icon={<Symbol3D name="erste-hilfe" size={32} />} title="Hilfe & Kontakt" onClick={() => setTopic('help')} />
           </RowGroup>
         </section>
 

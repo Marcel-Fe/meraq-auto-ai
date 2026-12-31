@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { Check, ChevronRight, CircleCheck, Copy, Download, Eye, ImagePlus, Paperclip, Plus, Share2, Star, X } from 'lucide-react'
+import { Check, ChevronRight, CircleCheck, Copy, Download, Eye, Paperclip, Plus, Share2, Star, X } from 'lucide-react'
 import { Symbol3D } from '../../components/Symbol'
 import { Page } from '../../app/AppShell'
 import {
@@ -303,7 +303,7 @@ export default function SaleScreen() {
               onClick={() => photoRef.current?.click()}
               className="glow-blue flex aspect-[16/11] w-full flex-col items-center justify-center gap-2 rounded-[24px] text-[16px] font-semibold disabled:opacity-50"
             >
-              <ImagePlus size={34} strokeWidth={1.6} className="text-brand-teal" />
+              <Symbol3D name="kamera" size={64} />
               {busy === 'photos' ? 'Lädt …' : 'Fotos vom Auto hinzufügen'}
               <span className="text-[13px] font-normal text-ink-muted">Außen, innen, Tacho, Kofferraum</span>
             </button>

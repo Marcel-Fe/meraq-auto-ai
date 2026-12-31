@@ -1,16 +1,7 @@
+import { Symbol3D } from '../../components/Symbol'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import {
-  AlertTriangle,
-  BadgeEuro,
-  Car,
-  CheckCircle2,
-  Plus,
-  Search,
-  Sparkles,
-  ThumbsUp,
-  Wrench,
-} from 'lucide-react'
+import { Plus, Search, Sparkles } from 'lucide-react'
 import { Page, PageHeader } from '../../app/AppShell'
 import {
   Badge,
@@ -396,9 +387,7 @@ export default function LookupScreen() {
               {!facts ? (
                 <Card>
                   <div className="flex items-start gap-3">
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-violet/15 text-brand-violet">
-                      <Sparkles size={19} />
-                    </span>
+                    <Symbol3D name="ki" size={44} />
                     <p className="text-[12.5px] leading-relaxed text-ink-muted">
                       Die KI fasst zusammen, was diese Baureihe ausmacht: bekannte Schwachstellen mit
                       typischem Kilometerstand, was bei der Besichtigung zu prüfen ist und ein klares Fazit.
@@ -447,7 +436,7 @@ export default function LookupScreen() {
                   {facts.weakspots.length > 0 && (
                     <Card>
                       <div className="mb-3 flex items-center gap-2">
-                        <AlertTriangle size={16} className="text-warn" />
+                        <Symbol3D name="warndreieck" size={26} />
                         <span className="text-[13px] font-semibold">Bekannte Schwachstellen</span>
                       </div>
                       <div className="space-y-3">
@@ -468,7 +457,7 @@ export default function LookupScreen() {
                   {facts.checkBeforeBuying.length > 0 && (
                     <Card>
                       <div className="mb-2.5 flex items-center gap-2">
-                        <CheckCircle2 size={16} className="text-brand-teal" />
+                        <Symbol3D name="lupe" size={26} />
                         <span className="text-[13px] font-semibold">Bei der Besichtigung prüfen</span>
                       </div>
                       <ul className="space-y-1.5">
@@ -485,7 +474,7 @@ export default function LookupScreen() {
                   {facts.strengths.length > 0 && (
                     <Card>
                       <div className="mb-2.5 flex items-center gap-2">
-                        <ThumbsUp size={16} className="text-ok" />
+                        <Symbol3D name="medaille" size={26} />
                         <span className="text-[13px] font-semibold">Stärken</span>
                       </div>
                       <ul className="space-y-1.5">
@@ -501,7 +490,7 @@ export default function LookupScreen() {
 
                   <Card>
                     <div className="mb-2 flex items-center gap-2">
-                      <Wrench size={16} className="text-brand-blue" />
+                      <Symbol3D name="wartung" size={26} />
                       <span className="text-[13px] font-semibold">Unterhalt</span>
                     </div>
                     <p className="text-[13px] leading-relaxed text-ink-muted">{facts.runningCosts}</p>
@@ -509,7 +498,7 @@ export default function LookupScreen() {
 
                   <Card className="border-brand-blue/30">
                     <div className="mb-2 flex items-center gap-2">
-                      <BadgeEuro size={16} className="text-brand-blue" />
+                      <Symbol3D name="waage" size={26} />
                       <span className="text-[13px] font-semibold">Fazit</span>
                     </div>
                     <p className="text-[13.5px] leading-relaxed text-ink">{facts.verdict}</p>
@@ -534,7 +523,7 @@ export default function LookupScreen() {
         {!draft && (
           <Card>
             <div className="flex items-start gap-3">
-              <Car size={19} className="mt-0.5 shrink-0 text-ink-faint" />
+              <Symbol3D name="auto" size={36} />
               <p className="text-[12.5px] leading-relaxed text-ink-muted">
                 Diese Seite speichert nichts. Willst Du das Fahrzeug behalten, kannst Du es am Ende
                 mit einem Tipp als Dein Fahrzeug übernehmen.

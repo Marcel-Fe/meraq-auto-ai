@@ -1,39 +1,24 @@
+import { Symbol3D, type SymbolName } from '../../components/Symbol'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import {
-  Activity,
-  BookOpen,
-  Box,
-  Calculator,
-  Car,
-  CheckCircle2,
-  FileText,
-  Folder,
-  Infinity as InfinityIcon,
-  Send,
-  Shield,
-  ShoppingCart,
-  Sparkles,
-  TrendingUp,
-  Wrench,
-} from 'lucide-react'
+import { CheckCircle2, Send } from 'lucide-react'
 import { InfinityMark, VehicleSilhouette } from '../../components/Brand'
 import { Button, cn } from '../../components/ui'
 import { useAppStore } from '../../store/useAppStore'
 
-const FEATURES = [
-  { icon: Activity, label: 'Diagnose' },
-  { icon: Box, label: '3D Handbuch' },
-  { icon: BookOpen, label: 'Anleitungen' },
-  { icon: Wrench, label: 'Wartung' },
-  { icon: TrendingUp, label: 'Kosten & Marktwert' },
-  { icon: ShoppingCart, label: 'Teile & Preise' },
-  { icon: Folder, label: 'Dokumente' },
-  { icon: Calculator, label: 'Reparaturkosten' },
-  { icon: Shield, label: 'Versicherung' },
-  { icon: InfinityIcon, label: 'KI Assistent' },
-  { icon: Car, label: 'Fahrzeugdaten' },
-  { icon: FileText, label: 'und vieles mehr' },
+const FEATURES: { icon: SymbolName; label: string }[] = [
+  { icon: 'diagnose', label: 'Diagnose' },
+  { icon: 'handbuch', label: '3D Handbuch' },
+  { icon: 'anleitung', label: 'Anleitungen' },
+  { icon: 'wartung', label: 'Wartung' },
+  { icon: 'marktwert', label: 'Kosten & Marktwert' },
+  { icon: 'bremse', label: 'Teile & Preise' },
+  { icon: 'dokumente', label: 'Dokumente' },
+  { icon: 'rechner', label: 'Reparaturkosten' },
+  { icon: 'schild', label: 'Versicherung' },
+  { icon: 'ki', label: 'KI Assistent' },
+  { icon: 'typenschild', label: 'Fahrzeugdaten' },
+  { icon: 'koffer', label: 'und vieles mehr' },
 ]
 
 const SAMPLE_QUESTIONS = [
@@ -167,10 +152,10 @@ function SplashSlide({ progress }: { progress: number }) {
 }
 
 function WelcomeSlide() {
-  const items = [
-    { icon: Car, title: 'Alles über Dein Fahrzeug', text: 'Handbuch, Wartung, Diagnose und mehr.' },
-    { icon: TrendingUp, title: 'Smarte Einblicke', text: 'Marktwert, Kosten, Analysen und Empfehlungen.' },
-    { icon: Shield, title: 'Deine Daten bleiben bei Dir', text: 'Gespeichert wird nur auf diesem Gerät. Fotos zum Modell holt die App bei Wikipedia, das lässt sich in den Einstellungen abschalten.' },
+  const items: { icon: SymbolName; title: string; text: string }[] = [
+    { icon: 'auto', title: 'Alles über Dein Fahrzeug', text: 'Handbuch, Wartung, Diagnose und mehr.' },
+    { icon: 'marktwert', title: 'Smarte Einblicke', text: 'Marktwert, Kosten, Analysen und Empfehlungen.' },
+    { icon: 'schild', title: 'Deine Daten bleiben bei Dir', text: 'Gespeichert wird nur auf diesem Gerät. Fotos zum Modell holt die App bei Wikipedia, das lässt sich in den Einstellungen abschalten.' },
   ]
   return (
     <div>
@@ -191,11 +176,9 @@ function WelcomeSlide() {
       </p>
 
       <div className="mt-8 space-y-3">
-        {items.map(({ icon: Icon, title, text }) => (
+        {items.map(({ icon, title, text }) => (
           <div key={title} className="glass flex items-start gap-3 rounded-[18px] p-3.5">
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px] bg-white/6 text-brand-teal">
-              <Icon size={21} />
-            </span>
+            <Symbol3D name={icon} />
             <span>
               <span className="block text-[14.5px] font-semibold">{title}</span>
               <span className="mt-0.5 block text-[12.5px] leading-snug text-ink-muted">{text}</span>
@@ -216,12 +199,12 @@ function FeaturesSlide() {
         <span className="brand-text">In einer App.</span>
       </h2>
       <div className="mt-8 grid grid-cols-3 gap-2.5">
-        {FEATURES.map(({ icon: Icon, label }) => (
+        {FEATURES.map(({ icon, label }) => (
           <div
             key={label}
             className="glass flex min-h-[86px] flex-col items-center justify-center gap-2 rounded-[16px] p-2"
           >
-            <Icon size={21} className="text-brand-teal" />
+            <Symbol3D name={icon} size={40} />
             <span className="text-center text-[10.5px] leading-tight font-medium text-ink-muted">
               {label}
             </span>
@@ -238,7 +221,7 @@ function AssistantSlide() {
       <div className="mb-7 flex justify-center">
         <div className="glass-strong relative grid h-28 w-28 place-items-center rounded-[32px]">
           <span className="absolute inset-0 rounded-[32px] bg-brand-violet/25 blur-2xl" />
-          <Sparkles size={44} className="relative text-brand-violet" />
+          <Symbol3D name="ki" size={76} className="relative" />
         </div>
       </div>
       <h2 className="text-center text-[26px] leading-tight font-bold">

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
-import { Download, Minus, Plus, Search, Trash2, Wrench } from 'lucide-react'
+import { Download, Minus, Plus, Search, Trash2 } from 'lucide-react'
 import { Symbol3D } from '../../components/Symbol'
+import { workSymbol } from '../../lib/workSymbol'
 import { Page, PageHeader } from '../../app/AppShell'
 import {
   Button,
@@ -380,7 +381,7 @@ export default function QuoteScreen() {
                 onClick={() => addJob(j.id)}
                 className="glass flex w-full items-center gap-3 rounded-xl p-3 text-left"
               >
-                <Wrench size={17} className="shrink-0 text-brand-teal" />
+                <Symbol3D name={workSymbol(j.name, 'werkzeug')} size={32} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[13.5px] font-medium">{j.name}</span>
                   <span className="tnum block text-[11.5px] text-ink-faint">

@@ -1,15 +1,7 @@
+import { Symbol3D } from '../../components/Symbol'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import {
-  BadgeEuro,
-  CircleHelp,
-  Fuel,
-  Info,
-  Receipt,
-  Shield,
-  TrendingDown,
-  Wrench,
-} from 'lucide-react'
+import { CircleHelp, Info, Receipt } from 'lucide-react'
 import { Page, PageHeader } from '../../app/AppShell'
 import { Badge, Button, Card, EstimateNote, Field, Input, SectionTitle, Sheet, cn } from '../../components/ui'
 import { useActiveVehicle, useAppStore, useVehicleActivities } from '../../store/useAppStore'
@@ -33,21 +25,21 @@ export default function CostsScreen() {
 
   const rows = [
     {
-      icon: <TrendingDown size={17} />,
+      icon: <Symbol3D name="wertverlust" size={36} />,
       label: 'Wertverlust',
       value: costs.depreciation,
       hint: 'aus der Wertschätzung, bezogen auf ein Jahr',
       tone: 'violet' as const,
     },
     {
-      icon: <Fuel size={17} />,
+      icon: <Symbol3D name={vehicle.fuel === 'Elektro' ? 'laden' : 'tanken'} size={36} />,
       label: vehicle.fuel === 'Elektro' ? 'Strom' : 'Kraftstoff',
       value: costs.fuel,
       hint: `${formatNumber(costs.annualKm)} km · ${formatEurCents(costs.fuelPricePerUnit)}/${costs.fuelUnit}`,
       tone: 'teal' as const,
     },
     {
-      icon: <Wrench size={17} />,
+      icon: <Symbol3D name="wartung" size={36} />,
       label: 'Wartung & Reparatur',
       value: costs.maintenance,
       hint: costs.maintenanceFromRecords
@@ -56,14 +48,14 @@ export default function CostsScreen() {
       tone: 'blue' as const,
     },
     {
-      icon: <Shield size={17} />,
+      icon: <Symbol3D name="schild" size={36} />,
       label: 'Versicherung',
       value: costs.insurance,
       hint: vehicle.insuranceYearlyEur ? 'Dein eingetragener Beitrag' : 'geschätzt nach Fahrzeugwert',
       tone: 'green' as const,
     },
     {
-      icon: <BadgeEuro size={17} />,
+      icon: <Symbol3D name="euro" size={36} />,
       label: 'Kfz-Steuer',
       value: costs.tax,
       hint: tax.missing ? 'Angaben fehlen – tippe für Details' : tax.exempt ? 'befreit' : 'nach Gesetz berechnet',
@@ -119,9 +111,7 @@ export default function CostsScreen() {
               const content = (
                 <>
                   <div className="flex items-center gap-2.5">
-                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-white/6 text-ink-muted">
-                      {r.icon}
-                    </span>
+                    {r.icon}
                     <span className="min-w-0 flex-1">
                       <span className="flex items-baseline justify-between gap-2">
                         <span className="text-[14px] font-medium">{r.label}</span>

@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Clock, Search, Wrench } from 'lucide-react'
+import { Clock, Search } from 'lucide-react'
 import { Symbol3D } from '../../components/Symbol'
+import { workSymbol } from '../../lib/workSymbol'
 import { Page, PageHeader } from '../../app/AppShell'
 import { Badge, EmptyState, EstimateNote, Input, Segmented } from '../../components/ui'
 import { GUIDE_CATEGORIES, guidesFor } from '../../data/guides'
@@ -72,9 +73,7 @@ export default function GuidesScreen() {
                 to={`/guides/${g.id}`}
                 className="glass flex items-center gap-3 rounded-[18px] p-3.5 transition active:scale-[.99]"
               >
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px] bg-white/6 text-brand-teal">
-                  <Wrench size={20} />
-                </span>
+                <Symbol3D name={workSymbol(g.title, 'werkzeug')} size={44} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[14.5px] font-medium">{g.title}</span>
                   <span className="mt-1 flex items-center gap-2">

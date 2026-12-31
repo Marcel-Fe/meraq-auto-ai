@@ -114,6 +114,7 @@ Diese Unterscheidung ist ein Produktversprechen und muss in jeder Weiterentwickl
 
 **Hilft ohne KI und ohne Netz**
 - **Kleiner Mechaniker** (`data/symptoms.ts`) — vom Bemerkten zum leuchtenden Bauteil, nur Ursachen, die das Fahrzeug haben kann
+- **Schlüsselnummer** (`lib/typeKeys.ts`) — HSN/TSN → Marke und Modell aus der freien KBA-Liste in `public/kba/`, ohne KI
 - **Tank-Berater** (`lib/fuelAdvice.ts`) — Preise trägt der Nutzer ein oder holt sie mit eigenem Schlüssel von Tankerkönig; gerechnet wird mit Umweg und 15 km Reserve
 - **Händler-Anfrage** (`lib/partRequest.ts`) — fertiger Text mit Schlüsselnummer; verschickt wird er vom Nutzer.
   Die App verkauft keine Teile und nennt keine Händler

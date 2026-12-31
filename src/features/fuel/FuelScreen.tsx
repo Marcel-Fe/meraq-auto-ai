@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { Check, ChevronRight, Fuel, Plus, Trash2, Zap } from 'lucide-react'
+import { Check, ChevronRight, Plus, Trash2 } from 'lucide-react'
 import { Page, PageHeader } from '../../app/AppShell'
 import { Button, Card, EmptyState, Field, Input, Row, RowGroup, SectionTitle, Segmented, Sheet, cn } from '../../components/ui'
 import { Symbol3D } from '../../components/Symbol'
@@ -74,7 +74,7 @@ export default function FuelScreen() {
 
         {entries.length === 0 ? (
           <EmptyState
-            icon={electric ? <Zap size={26} /> : <Fuel size={26} />}
+            icon={<Symbol3D name={electric ? 'laden' : 'tanken'} size={56} />}
             title="Noch nichts eingetragen"
             text="Trage Menge und Kilometerstand ein. Ab der zweiten vollen Füllung siehst Du, was Dein Auto wirklich verbraucht."
           />
@@ -113,7 +113,7 @@ export default function FuelScreen() {
                 {entries.map((e) => (
                   <Row
                     key={e.id}
-                    icon={e.unit === 'kWh' ? <Zap size={17} /> : <Fuel size={17} />}
+                    icon={<Symbol3D name={e.unit === 'kWh' ? 'laden' : 'tanken'} size={32} />}
                     title={`${decimal(e.amount)} ${e.unit}${e.full ? ' · voll' : ''}`}
                     subtitle={[
                       formatDate(e.date),

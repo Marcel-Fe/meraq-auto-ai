@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { AlertTriangle, Check, FileText, Plus, Receipt, ScanLine, Sparkles, Trash2 } from 'lucide-react'
+import { Check, FileText, Plus, ScanLine, Sparkles, Trash2 } from 'lucide-react'
 import { Symbol3D } from '../../components/Symbol'
 import { Page, PageHeader } from '../../app/AppShell'
 import {
@@ -406,9 +406,7 @@ export default function DocumentsScreen() {
         <Link to="/invoice">
           <Card className="border-brand-teal/30 transition active:scale-[.99]">
             <div className="flex items-center gap-3">
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px] bg-brand-teal/15 text-brand-teal">
-                <Receipt size={21} />
-              </span>
+              <Symbol3D name="beleg" size={44} />
               <span className="min-w-0 flex-1">
                 <span className="block text-[14.5px] font-semibold">Werkstattrechnung erklären</span>
                 <span className="block text-[12.5px] text-ink-muted">
@@ -422,7 +420,7 @@ export default function DocumentsScreen() {
         {expiring.length > 0 && (
           <Card className="border-warn/30">
             <div className="flex items-start gap-3">
-              <AlertTriangle size={19} className="mt-0.5 shrink-0 text-warn" />
+              <Symbol3D name="warndreieck" size={32} />
               <div className="min-w-0">
                 <p className="text-[13.5px] font-semibold text-warn">Läuft bald ab</p>
                 {expiring.map((d) => (
@@ -534,7 +532,7 @@ export default function DocumentsScreen() {
               <img src={detailImage} alt={detail.title} className="w-full rounded-xl object-contain" />
             ) : detailImage ? (
               <Card className="text-center">
-                <FileText size={30} className="mx-auto mb-2 text-ink-faint" />
+                <Symbol3D name="dokumente" size={56} className="mx-auto mb-2" />
                 <p className="text-[13px] text-ink-muted">
                   PDF-Datei – Vorschau im Browser nicht möglich
                 </p>
@@ -550,7 +548,7 @@ export default function DocumentsScreen() {
             {extracted ? (
               <Card>
                 <div className="mb-2 flex items-center gap-2">
-                  <Sparkles size={15} className="text-brand-violet" />
+                  <Symbol3D name="ki" size={26} />
                   <span className="text-[12.5px] font-semibold">Ausgelesene Angaben</span>
                 </div>
                 <div className="text-[13.5px] text-ink-muted">

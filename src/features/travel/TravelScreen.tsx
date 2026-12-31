@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { Check, ChevronRight, MapPinned, Navigation, Pencil, Phone, Plus, X } from 'lucide-react'
+import { Check, ChevronRight, MapPinned, Navigation, Pencil, Plus, X } from 'lucide-react'
 import { HomeHeader, Page } from '../../app/AppShell'
 import { Button, Card, Field, Input, SectionTitle, cn } from '../../components/ui'
 import { DataSources } from '../../components/DataSources'
@@ -261,7 +261,7 @@ export default function TravelScreen() {
             <div className="grid grid-cols-2 gap-2.5">
               {plan.helpPhone.trim() && (
                 <a href={telHref(plan.helpPhone)} className="glass flex h-12 items-center justify-center gap-2 rounded-[14px] text-[14px] font-semibold text-brand-teal">
-                  <Phone size={16} />
+                  <Symbol3D name="telefon" size={28} />
                   Pannenhilfe
                 </a>
               )}
@@ -272,7 +272,7 @@ export default function TravelScreen() {
                   !plan.helpPhone.trim() && 'col-span-2',
                 )}
               >
-                <Phone size={16} />
+                <Symbol3D name="telefon" size={28} />
                 Notruf 112
               </a>
             </div>

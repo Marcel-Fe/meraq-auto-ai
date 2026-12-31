@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { MapPin, Plus } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { Page } from '../../app/AppShell'
 import { ScreenHead } from '../../components/ScreenHead'
 import { Symbol3D } from '../../components/Symbol'
@@ -117,7 +117,7 @@ export default function FuelAdviceScreen() {
               <span className="block text-[14.5px] font-semibold">{electric ? 'Ladestationen' : 'Tankstellen'} in der Nähe</span>
               <span className="block text-[12.5px] leading-snug text-ink-muted">Öffnet Google Maps. Preis und Entfernung hier eintragen.</span>
             </span>
-            <MapPin size={18} className="shrink-0 text-brand-teal" />
+            <Symbol3D name="standort" size={32} />
           </a>
           <div className="space-y-3">
             {drafts.map((d) => {

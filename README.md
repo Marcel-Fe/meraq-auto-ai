@@ -58,6 +58,7 @@ Kilometerstand und Antrieb reichen — den Rest kannst Du später ergänzen.
 | **Dokumente** | Fahrzeugschein, Rechnungen, HU-Bericht fotografieren; KI liest sie aus |
 | **Beleg scannen** | Tankbeleg, Rechnung, HU-Bericht oder Fahrzeugschein fotografieren, die App sortiert ein |
 | **Wohin möchtest Du?** | Ziel eingeben: Strecke, Kosten, Pausen mit Restaurants, Tankstopp, Maut und Wetter |
+| **Zwei Nummern genügen** | HSN und TSN aus dem Fahrzeugschein eintippen, die App erkennt Marke und Modell (Daten: Kraftfahrt-Bundesamt, FZ 6, 1.1.2024, [dl-de/by-2-0](https://www.govdata.de/dl-de/by-2-0), gekürzt) |
 | **Wo tanken?** | Lohnt sich der Umweg? Mit eigenem Tankerkönig-Schlüssel samt echten Preisen in Deutschland |
 | **Werkstatt** | Liste mit Entfernung über Deinen Standort |
 | **KI-Assistent** | Chat mit Fahrzeugkontext, Fotos analysieren, Antworten in Echtzeit |
