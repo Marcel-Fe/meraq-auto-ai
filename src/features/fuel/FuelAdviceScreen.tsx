@@ -13,7 +13,7 @@ import { tankLevel } from '../../lib/notices'
 import { searchUrl } from '../../lib/travel'
 import { formatEurCents } from '../../lib/format'
 import { currentPlace } from '../../lib/live'
-import { gradeFor } from '../../lib/fuelPrices'
+import { MAX_RADIUS_KM, gradeFor } from '../../lib/fuelPrices'
 import { LivePrices } from './LivePrices'
 import { Verdict } from './Verdict'
 
@@ -100,7 +100,7 @@ export default function FuelAdviceScreen() {
         {gradeFor(vehicle) && (
           <section>
             <SectionTitle title="Preise in der Nähe" />
-            <LivePrices vehicle={vehicle} car={car} locate={currentPlace} label="Echte Preise in der Nähe holen" radiusKm={10} />
+            <LivePrices vehicle={vehicle} car={car} locate={currentPlace} label="Echte Preise in der Nähe holen" radiusKm={MAX_RADIUS_KM} />
           </section>
         )}
 

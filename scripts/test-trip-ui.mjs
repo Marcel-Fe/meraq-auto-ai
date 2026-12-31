@@ -56,7 +56,7 @@ try {
   await page.route('https://creativecommons.tankerkoenig.de/**', (r) => {
     if (!r.request().url().includes('apikey=test-schluessel')) return reply({ ok: false, message: 'apikey falsch' })(r)
     const st = (id, brand, price, dist, isOpen = true) => ({ id, brand, name: brand, street: 'Hauptstr.', houseNumber: '1', place: 'Testort', lat: 48.1, lng: 11.5, dist, e5: price, e10: price - 0.06, diesel: price - 0.1, isOpen })
-    return reply({ ok: true, stations: [st('1', 'Teure Nahe', 1.999, 0.5), st('2', 'Günstige', 1.699, 3), st('3', 'Geschlossene', 1.499, 1, false)] })(r)
+    return reply({ ok: true, stations: [st('1', 'Teure Nahe', 1.999, 0.5), st('2', 'Günstige', 1.699, 3), st('3', 'Geschlossene', 1.499, 1, false), ...[1, 2, 3, 4, 5].map((n) => st(`w${n}`, `Weitere ${n}`, 2.1 + n / 100, 10 + n))] })(r)
   })
   await page.route('https://tile.openstreetmap.org/**', (r) => r.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><rect width="256" height="256" fill="#dde6cf"/></svg>' }))
 
@@ -101,6 +101,8 @@ try {
   await page.waitForTimeout(300)
   check('Ohne Tippen wird nicht gefragt', asked.length === before)
   await button('Echte Preise in der Nähe holen').click()
+  await button('Alle 7 Tankstellen zeigen').click()
+  check('Sucht im größten erlaubten Umkreis und zeigt alle', asked.some((u) => u.includes('tankerkoenig') && u.includes('rad=25')) && (await text()).includes('Weitere 5'))
   await page.locator('[data-verdict]').waitFor()
   check('Rät zur günstigeren samt Umweg', /Günstige[\s\S]*Du sparst/.test(await page.locator('[data-verdict]').innerText()))
   check('Geschlossene fehlt, Quelle steht dabei', !(await text()).includes('Geschlossene') && (await text()).includes('CC BY 4.0'))

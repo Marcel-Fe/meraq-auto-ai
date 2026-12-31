@@ -35,6 +35,7 @@ export function LivePrices({
   const [stations, setStations] = useState<LiveStation[] | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [all, setAll] = useState(false)
 
   const load = async () => {
     if (!grade || !fuelKey || busy) return
@@ -70,9 +71,9 @@ export function LivePrices({
       ? adviseFuel(car, stations.map((s) => ({ id: s.id, price: s.price, km: Math.round(s.km * ROAD_FACTOR * 10) / 10, onRoute: false })))
       : undefined
   const totalOf = (id: string) => advice?.rated.find((r) => r.id === id)?.total
-  const shown = [...(stations ?? [])]
+  const sorted = [...(stations ?? [])]
     .sort((a, b) => Number(b.id === advice?.best?.id) - Number(a.id === advice?.best?.id) || (totalOf(a.id) ?? a.price) - (totalOf(b.id) ?? b.price) || a.km - b.km)
-    .slice(0, 5)
+  const shown = all ? sorted : sorted.slice(0, 5)
 
   return (
     <div className="space-y-3" data-prices>
@@ -114,6 +115,11 @@ export function LivePrices({
               )
             })}
           </ul>
+          {sorted.length > shown.length && (
+            <Button type="button" variant="outline" full onClick={() => setAll(true)}>
+              Alle {sorted.length} Tankstellen zeigen
+            </Button>
+          )}
           <p className="text-[11px] leading-relaxed text-ink-muted">
             {GRADE_NAME[grade]}, Stand jetzt. Entfernung aus der Luftlinie geschätzt. Quelle:{' '}
             <a className="underline underline-offset-2" href="https://www.tankerkoenig.de" target="_blank" rel="noreferrer">Tankerkönig</a>, MTS-K,{' '}

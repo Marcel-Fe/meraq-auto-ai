@@ -30,6 +30,9 @@ export function gradeFor(vehicle: Vehicle, e10 = false): Grade | undefined {
   return ['Benzin', 'Hybrid', 'Plug-in-Hybrid'].includes(vehicle.fuel) ? (e10 ? 'e10' : 'e5') : undefined
 }
 
+/** Mehr erlaubt der Dienst je Anfrage nicht. Nicht mit mehreren Kreisen umgehen: Flächenabfragen sperren den Schlüssel */
+export const MAX_RADIUS_KM = 25
+
 const cache = new Map<string, { at: number; stations: unknown }>()
 const CACHE_MS = 5 * 60_000
 
@@ -41,7 +44,7 @@ export async function findPrices(
   signal?: AbortSignal,
 ): Promise<LiveStation[]> {
   // Drei Stellen sind rund 100 Meter, die Haustür braucht der Dienst nicht
-  const where = { lat: at.lat.toFixed(3), lng: at.lon.toFixed(3), rad: String(Math.min(25, radiusKm)) }
+  const where = { lat: at.lat.toFixed(3), lng: at.lon.toFixed(3), rad: String(Math.min(MAX_RADIUS_KM, radiusKm)) }
   const id = [...Object.values(where), key.trim()].join('|')
   const known = cache.get(id)
   if (known && Date.now() - known.at < CACHE_MS) return readStations(known.stations, grade)

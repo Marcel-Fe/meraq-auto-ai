@@ -313,6 +313,8 @@ Erledigt ✅
 33. **Scan läuft mit echter KI** (31.12.2026; `lib/ai/google.ts`, `lib/ai/client.ts`): Erster Lauf gegen das echte Google.
     Das Feld „title“ ging beim Übersetzen verloren, Google lehnte jeden Beleg ab. Antwortet ein Modell 20 Sekunden nicht
     oder ist sein Kontingent leer, übernimmt für 10 Minuten ein kleineres. Geprüft mit zwei erfundenen Belegen.
+34. **Tankstellen im größten erlaubten Umkreis** (31.12.2026; `features/fuel/LivePrices.tsx`): „Wo tanken?“ sucht 25 statt 10 km weit,
+    mehr erlaubt Tankerkönig je Abfrage nicht. Fünf beste zuerst, auf Tippen alle. Tankstopps auf der Strecke bleiben bei 10 km.
 
 ## Als Nächstes
 
