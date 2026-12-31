@@ -121,10 +121,18 @@ body,
 
 input,
 textarea,
-select,
-button {
+select {
   font: inherit;
   color: inherit;
+}
+
+/* In der Ebene „base“, sonst schlägt die Regel Farbe, Größe und Fettung aus den Klassen am Knopf.
+   Eingabefelder bleiben bewusst draußen: Unter 16 px zoomt das iPhone beim Antippen hinein. */
+@layer base {
+  button {
+    font: inherit;
+    color: inherit;
+  }
 }
 
 /* Zahlen sollen in Tabellen/Statistiken nicht springen */
